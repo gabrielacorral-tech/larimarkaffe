@@ -277,3 +277,13 @@ Logo · `Impressum` (`/impressum`) · `Datenschutz` (`/datenschutz`) · © 2026 
 ## 10. Fuera de este MVP (no mostrar)
 
 LARIMAR Wellness (Vital, Calma) · Kaffeekultur (blog educativo) · tienda online. Se añadirán más adelante como secciones o páginas nuevas.
+
+---
+
+## 11. Decisiones tomadas (2 dic 2026)
+
+- **Tratamiento:** «Sie», pero con tono amigable y cercano (la guía de marca usa «du»; en la web B2B se mantiene «Sie»).
+- **Hero:** la bolsa Castillo Karare girando (clip Higgsfield) sustituye al vídeo de vapor.
+- **Logo:** color café `#38211A` o el oscuro de cada café (token `--cafe`).
+- **Tabi:** proceso Honey (confirmado por la etiqueta).
+- **Clips:** Seedance 2.0 std, 720p, 8 s, sin audio; 16:9 y 9:16.
