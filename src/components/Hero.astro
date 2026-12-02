@@ -1,0 +1,99 @@
+---
+import Seq from './Seq.astro';
+import Logo from './Logo.astro';
+import { Image } from 'astro:assets';
+import avatar from '../assets/img/miguel-avatar.webp';
+---
+<section id="start" class="hero scene" data-scene="hero" aria-labelledby="hero-title">
+  <div class="stage">
+    <div class="hero-bg" aria-hidden="true"></div>
+    <Seq d="orbit-d" m="orbit-m" shift={0.1} class="seq-orbit" alt="Die rote Kaffeetüte Castillo Karare von LARIMAR dreht sich langsam vor warmem Terrakotta-Hintergrund" eager />
+    <Seq d="pour-d" m="pour-m" shift={0.1} still={1} class="seq-pour" alt="Aus der Tüte fallen geröstete Bohnen, die zu einem Strahl Filterkaffee werden und eine weiße Tasse füllen" />
+    <div class="scrim" aria-hidden="true"></div>
+
+    <div class="hero-content wrap">
+      <div class="moment m1">
+        <div class="hero-logo"><Logo draw label="LARIMAR" /></div>
+        <h1 id="hero-title">Willkommen bei LARIMAR.</h1>
+        <div class="intro">
+          <Image src={avatar} alt="Miguel Martínez, Gründer von LARIMAR" width={72} height={72} class="avatar" loading="eager" />
+          <p class="lead">Ich bin Miguel Martínez. Ich komme aus der Dominikanischen Republik und lebe in Berlin.</p>
+        </div>
+        <div class="ctas">
+          <a class="btn btn-primary" href="#anfrage">Verkostung anfragen</a>
+          <a class="btn btn-ghost" href="#kaffees">Unsere Kaffees</a>
+        </div>
+      </div>
+
+      <div class="moment m2">
+        <p class="lead big">LARIMAR ist unser Familienunternehmen: Spezialitätenkaffee aus Kolumbien, frisch geröstet in Berlin.</p>
+        <p class="lead">Für Büros, Praxen, Hotels, Restaurants und Geschäfte, die ihren Gästen einen besonderen Kaffee anbieten möchten.</p>
+      </div>
+
+      <div class="moment m3">
+        <p class="signature serif">Lebensfreude, die man&nbsp;schmeckt.</p>
+      </div>
+    </div>
+
+    <div class="scroll-hint" aria-hidden="true"><span></span></div>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; }
+  .stage { position: relative; min-height: 100svh; overflow: hidden; color: var(--larimar-dark); }
+  .hero-bg { position: absolute; inset: 0; background: linear-gradient(180deg, #f0c2b2 0%, #e4a58f 55%, #c9765f 100%); }
+  .stage :global(.seq-pour) { opacity: 0; }
+
+  /* Lesbarkeit: weiches Papier-Licht hinter dem Text, kein Kasten */
+  .scrim {
+    position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(90deg, rgb(247 243 238 / 0.94) 0%, rgb(247 243 238 / 0.78) 34%, rgb(247 243 238 / 0) 58%);
+  }
+
+  .hero-content { position: relative; z-index: 2; min-height: 100svh; display: grid; align-items: center; padding-block: calc(var(--nav-h) + 24px) 64px; }
+  .moment { grid-area: 1 / 1; max-width: 540px; display: grid; gap: 22px; align-content: center; }
+  .hero-logo { width: min(340px, 72vw); color: var(--cafe); }
+  h1 { font-size: clamp(2.3rem, 4.6vw, 3.8rem); }
+  .intro { display: flex; gap: 16px; align-items: center; }
+  .avatar { width: 72px; height: 72px; border-radius: 50%; flex: none; object-fit: cover; box-shadow: 0 0 0 1px var(--line); }
+  .ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+  .big { font: 500 clamp(1.4rem, 2.4vw, 2rem)/1.3 var(--f-sans); color: var(--larimar-dark); letter-spacing: -0.01em; }
+  .m2 { max-width: 480px; }
+  .m3 { max-width: 800px; }
+  .signature { font-size: clamp(2.6rem, 6vw, 5rem); line-height: 1.05; color: var(--karare-dark); }
+
+  .scroll-hint { position: absolute; left: 50%; bottom: 22px; width: 24px; height: 40px; margin-left: -12px; border: 1.5px solid rgb(31 60 120 / 0.5); border-radius: 12px; z-index: 2; }
+  .scroll-hint span { position: absolute; left: 50%; top: 8px; width: 3px; height: 8px; margin-left: -1.5px; border-radius: 2px; background: var(--larimar-dark); animation: hint 1.8s ease-in-out infinite; }
+  @keyframes hint { 0% { opacity: 0; transform: translateY(0); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(12px); } }
+
+  /* Ohne Bewegung: alles untereinander, Standbilder */
+  :global(html:not(.motion)) .hero .moment { position: relative; }
+  :global(html:not(.motion)) .hero-content { align-content: center; gap: 40px; }
+  :global(html:not(.motion)) .moment { grid-area: auto; }
+  :global(html:not(.motion)) .stage :global(.seq-pour), :global(html:not(.motion)) .scroll-hint { display: none; }
+
+  /* Mit Bewegung: langer Scroll-Raum, Bühne klebt */
+  :global(html.motion) .hero { height: 460vh; }
+  :global(html.motion) .hero .stage { position: sticky; top: 0; height: 100svh; }
+  :global(html.motion) .hero .m2, :global(html.motion) .hero .m3 { opacity: 0; visibility: hidden; }
+
+  @media (max-width: 760px), (max-aspect-ratio: 4/5) {
+    .scrim { background: linear-gradient(0deg, rgb(247 243 238 / 0.96) 0%, rgb(247 243 238 / 0.9) 38%, rgb(247 243 238 / 0) 62%); }
+    .hero-content { align-items: end; padding-bottom: 40px; }
+    .moment { gap: 14px; }
+    .hero-logo { display: none; }
+    .stage :global(.seq) { transform: translateY(-14%); }
+    .intro { gap: 12px; }
+    .avatar { width: 56px; height: 56px; }
+    .lead { font-size: 1.05rem; }
+    .ctas .btn { flex: 1 1 auto; }
+    .m3 { align-self: end; padding-bottom: 2vh; }
+    .signature { text-align: center; font-size: clamp(2.2rem, 10vw, 3rem); }
+    .scroll-hint { display: none; }
+    :global(html:not(.motion)) .stage { background: var(--paper); }
+    :global(html:not(.motion)) .stage :global(.seq-orbit) { position: relative; height: 58svh; transform: none; }
+    :global(html:not(.motion)) .scrim, :global(html:not(.motion)) .hero-bg { display: none; }
+    :global(html:not(.motion)) .hero-content { min-height: 0; padding-top: 28px; align-content: start; }
+  }
+</style>

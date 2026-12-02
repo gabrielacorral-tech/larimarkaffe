@@ -1,0 +1,31 @@
+---
+import Seq from './Seq.astro';
+---
+<section id="wurzeln" class="wurzeln scene" data-scene="wurzeln" aria-labelledby="wurzeln-title">
+  <div class="stage">
+    <Seq d="larimar-d" m="larimar-m" still={0.85} alt="Ein blauer Larimar-Stein verwandelt sich in das Karibische Meer und dann in die grünen Kaffeeberge Kolumbiens im Morgennebel" />
+    <div class="shade" aria-hidden="true"></div>
+    <div class="content wrap">
+      <h2 id="wurzeln-title">Zwei Wurzeln, eine&nbsp;Tasse</h2>
+      <div class="moments">
+        <p class="moment w1 lead">Auch wir haben mit einer Frage angefangen: Warum weiß man in Deutschland, wo so viel Kaffee getrunken wird, so wenig darüber, wer ihn anbaut und wie anders jede Bohne schmecken kann?</p>
+        <p class="moment w2 lead">Unser Name kommt vom Larimar, einem Stein so blau wie die Karibik, den es nur in der Dominikanischen Republik gibt. Er verbindet unsere zwei Wurzeln: die dominikanische und die kolumbianische, das Land des Kaffees.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .stage { position: relative; min-height: 100svh; overflow: hidden; background: #6fb4c0; color: #fff; }
+  .shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgb(20 40 82 / 0.82) 0%, rgb(20 40 82 / 0.55) 40%, rgb(20 40 82 / 0) 72%); }
+  .content { position: relative; z-index: 2; min-height: 100svh; display: grid; align-content: end; gap: 20px; padding-block: calc(var(--nav-h) + 24px) clamp(48px, 10vh, 96px); }
+  h2 { color: #fff; max-width: 14ch; }
+  .moments { display: grid; max-width: 620px; }
+  .moment { grid-area: 1 / 1; color: rgb(255 255 255 / 0.95); }
+
+  :global(html:not(.motion)) .wurzeln .moments { gap: 16px; }
+  :global(html:not(.motion)) .wurzeln .moment { grid-area: auto; }
+  :global(html.motion) .wurzeln { height: 340vh; }
+  :global(html.motion) .wurzeln .stage { position: sticky; top: 0; height: 100svh; }
+  :global(html.motion) .wurzeln .moment { opacity: 0; }
+</style>

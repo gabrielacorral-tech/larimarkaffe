@@ -1,0 +1,37 @@
+---
+import { frameCount, frameSrc } from '../lib/seq';
+interface Props {
+  d: string;            // Desktop-Sequenz (public/seq/<d>)
+  m?: string;           // Mobile-Sequenz
+  fit?: 'cover' | 'contain';
+  fitM?: 'cover' | 'contain';
+  shift?: number;       // horizontale Verschiebung (Anteil der Breite, nur Desktop)
+  alt: string;
+  still?: number;       // Bild (0–1) für reduzierte Bewegung
+  class?: string;
+  eager?: boolean;      // Poster sofort laden (Hero)
+}
+const { d, m, fit = 'cover', fitM, shift = 0, alt, still = 0, class: cls = '', eager = false } = Astro.props;
+const dn = frameCount(d);
+const mn = m ? frameCount(m) : 0;
+const pick = (n: number) => Math.max(1, Math.round(still * (n - 1)) + 1);
+---
+<div class:list={['seq', cls]} style={`--fit:${fit};--fit-m:${fitM || fit};--shift:${shift}`}>
+  <picture class="seq-still">
+    {m && <source media="(max-width: 760px), (max-aspect-ratio: 4/5)" srcset={frameSrc(m, pick(mn))} />}
+    <img src={frameSrc(d, pick(dn))} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchpriority={eager ? 'high' : 'auto'} decoding="async" />
+  </picture>
+  <canvas data-seq data-d={d} data-dn={dn} data-m={m} data-mn={mn} data-fit={fit} data-fit-m={fitM} data-shift={shift} aria-hidden="true"></canvas>
+</div>
+
+<style>
+  .seq { position: absolute; inset: 0; overflow: hidden; }
+  .seq-still img, .seq canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .seq-still img { object-fit: var(--fit); transform: translateX(calc(var(--shift) * 100%)) scale(calc(1 + 2 * var(--shift))); }
+  .seq canvas { display: none; }
+  :global(html.motion) .seq canvas { display: block; }
+  :global(html.motion) .seq.is-live .seq-still { visibility: hidden; }
+  @media (max-width: 760px), (max-aspect-ratio: 4/5) {
+    .seq-still img { object-fit: var(--fit-m); transform: none; }
+  }
+</style>

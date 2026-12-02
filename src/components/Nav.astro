@@ -1,0 +1,85 @@
+---
+import Logo from './Logo.astro';
+const home = Astro.url.pathname === '/' ? '' : '/';
+const links = [
+  { href: `${home}#kaffees`, label: 'Kaffees' },
+  { href: `${home}#unternehmen`, label: 'Für Unternehmen' },
+  { href: `${home}#kontakt`, label: 'Kontakt' },
+];
+---
+<header class="nav" data-nav>
+  <div class="nav-inner">
+    <a class="nav-logo" href={home || '#start'} aria-label="LARIMAR – zur Startseite">
+      <Logo label="LARIMAR" />
+    </a>
+    <nav class="nav-links" id="nav-menu" aria-label="Hauptnavigation">
+      <ul>
+        {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+      </ul>
+    </nav>
+    <a class="btn btn-primary nav-cta" href={`${home}#anfrage`}>Verkostung anfragen</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Menü öffnen">
+      <span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<script>
+  const nav = document.querySelector<HTMLElement>('[data-nav]')!;
+  const toggle = nav.querySelector<HTMLButtonElement>('.nav-toggle')!;
+  const onScroll = () => nav.classList.toggle('is-solid', window.scrollY > 24);
+  onScroll();
+  window.addEventListener('scroll', onScroll, { passive: true });
+  const setOpen = (open: boolean) => {
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+  };
+  toggle.addEventListener('click', () => setOpen(!nav.classList.contains('is-open')));
+  nav.querySelectorAll('.nav-links a').forEach((a) => a.addEventListener('click', () => setOpen(false)));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && setOpen(false));
+</script>
+
+<style>
+  .nav {
+    position: fixed; inset: 0 0 auto; z-index: 50;
+    height: var(--nav-h);
+    transition: background-color 0.35s, box-shadow 0.35s, backdrop-filter 0.35s;
+  }
+  .nav.is-solid, .nav.is-open { background: rgb(247 243 238 / 0.92); backdrop-filter: blur(10px); box-shadow: 0 1px 0 var(--line); }
+  .nav-inner {
+    height: 100%; max-width: var(--maxw); margin-inline: auto; padding-inline: var(--gutter);
+    display: flex; align-items: center; gap: 28px;
+  }
+  .nav-logo { width: 132px; color: var(--cafe); flex: none; }
+  .nav-links { margin-left: auto; }
+  .nav-links ul { display: flex; gap: 28px; list-style: none; margin: 0; padding: 0; }
+  .nav-links a { font: 500 16px/1 var(--f-sans); text-decoration: none; color: var(--larimar-dark); padding: 8px 0; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size 0.3s; }
+  .nav-links a:hover { background-size: 100% 1px; }
+  .nav-cta { min-height: 44px; font-size: 16px; padding-inline: 1.2em; }
+  .nav-toggle { display: none; }
+
+  @media (max-width: 860px) {
+    .nav-inner { gap: 12px; }
+    .nav-logo { width: 112px; margin-right: auto; }
+    .nav-cta { min-height: 40px; font-size: 14px; padding-inline: 1em; }
+    .nav-toggle {
+      display: grid; place-content: center; gap: 6px; width: 44px; height: 44px;
+      background: none; border: 0; cursor: pointer; color: var(--larimar-dark); padding: 0;
+    }
+    .nav-toggle span { display: block; width: 22px; height: 1.5px; background: currentColor; transition: transform 0.3s; }
+    .nav.is-open .nav-toggle span:first-child { transform: translateY(3.75px) rotate(45deg); }
+    .nav.is-open .nav-toggle span:last-child { transform: translateY(-3.75px) rotate(-45deg); }
+    .nav-links {
+      position: absolute; inset: var(--nav-h) 0 auto; margin: 0;
+      background: var(--paper); border-top: 1px solid var(--line); box-shadow: 0 1px 0 var(--line);
+      padding: 8px var(--gutter) 20px;
+      opacity: 0; visibility: hidden; transform: translateY(-8px); transition: opacity 0.25s, transform 0.25s, visibility 0.25s;
+    }
+    .nav.is-open .nav-links { opacity: 1; visibility: visible; transform: none; }
+    .nav-links ul { flex-direction: column; gap: 0; }
+    .nav-links li + li { border-top: 1px solid var(--line); }
+    .nav-links a { display: block; padding: 16px 0; font-size: 20px; background: none; }
+  }
+  @media (max-width: 380px) { .nav-logo { width: 96px; } .nav-cta { font-size: 13px; padding-inline: 0.8em; } }
+</style>

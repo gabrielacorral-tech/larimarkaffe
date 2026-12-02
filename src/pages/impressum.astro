@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro';
+import { impressum, kontakt } from '../data/site';
+---
+<Base title="Impressum · LARIMAR" description="Impressum von LARIMAR – Spezialitätenkaffee aus Kolumbien, geröstet in Berlin.">
+  <article class="legal wrap">
+    <h1>Impressum</h1>
+    <section>
+      <h2>Angaben gemäß § 5 DDG</h2>
+      <p>{impressum.firma}<br />Inh. {impressum.inhaber}<br />{impressum.adresse}</p>
+    </section>
+    <section>
+      <h2>Kontakt</h2>
+      <p>E-Mail: <a href={`mailto:${kontakt.email}`}>{kontakt.email}</a><br />Telefon: {kontakt.telefon}</p>
+    </section>
+    <section>
+      <h2>Umsatzsteuer</h2>
+      <p>Umsatzsteuer-Identifikationsnummer gemäß § 27a UStG bzw. Steuernummer: {impressum.steuer}</p>
+    </section>
+    <section>
+      <h2>Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
+      <p>{impressum.inhaber}, Anschrift wie oben</p>
+    </section>
+    <section>
+      <h2>Verbraucherstreitbeilegung</h2>
+      <p>Wir sind nicht bereit oder verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+    </section>
+    <section>
+      <h2>Haftung für Inhalte und Links</h2>
+      <p>Die Inhalte dieser Website wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität können wir jedoch keine Gewähr übernehmen. Für Inhalte externer Links sind ausschließlich deren Betreiber verantwortlich.</p>
+    </section>
+  </article>
+</Base>
+
+<style is:global>
+  .legal { max-width: 760px; padding-block: calc(var(--nav-h) + 64px) 96px; display: grid; gap: 36px; }
+  .legal h1 { color: var(--cafe); }
+  .legal h2 { font-size: 1.25rem; margin-bottom: 10px; color: var(--larimar-dark); }
+  .legal h3 { font-size: 1.05rem; margin: 18px 0 6px; color: var(--cafe); }
+  .legal section { padding-top: 24px; border-top: 1px solid var(--line); }
+  .legal p + p, .legal ul { margin-top: 10px; }
+  .legal ul { padding-left: 1.2em; }
+  .legal a { color: var(--larimar-dark); }
+  .legal .note { font-size: 0.9rem; color: var(--muted); }
+</style>

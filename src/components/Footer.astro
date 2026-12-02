@@ -1,0 +1,35 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { kontakt } from '../data/site';
+---
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <a href="/" class="footer-logo" aria-label="LARIMAR – Startseite"><Logo /></a>
+    <nav aria-label="Rechtliches" class="footer-links">
+      <a href="/impressum">Impressum</a>
+      <a href="/datenschutz">Datenschutz</a>
+    </nav>
+    <p class="footer-copy">© 2026 LARIMAR</p>
+    <div class="footer-social">
+      <a href={kontakt.instagram} aria-label="LARIMAR auf Instagram" target="_blank" rel="noopener"><Icon name="instagram" size={24} /></a>
+      <a href={kontakt.tiktok} aria-label="LARIMAR auf TikTok" target="_blank" rel="noopener"><Icon name="tiktok" size={24} /></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer { border-top: 1px solid var(--line); padding-block: 36px calc(36px + env(safe-area-inset-bottom)); color: var(--cafe); }
+  .footer-inner { display: flex; align-items: center; flex-wrap: wrap; gap: 20px 32px; }
+  .footer-logo { width: 120px; color: var(--cafe); }
+  .footer-links { display: flex; gap: 24px; margin-left: auto; }
+  .footer-links a, .footer-copy { font: 500 15px var(--f-sans); text-decoration: none; color: var(--muted); }
+  .footer-links a:hover { color: var(--larimar-dark); }
+  .footer-social { display: flex; gap: 8px; }
+  .footer-social a { display: grid; place-items: center; width: 44px; height: 44px; color: var(--larimar-dark); border-radius: 50%; transition: background-color 0.2s; }
+  .footer-social a:hover { background: var(--larimar-light); }
+  @media (max-width: 640px) {
+    .footer-inner { justify-content: space-between; }
+    .footer-links { margin-left: 0; order: 3; width: 100%; }
+  }
+</style>

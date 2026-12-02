@@ -1,0 +1,33 @@
+---
+import kaldi from '../assets/svg/kaldi.svg?raw';
+---
+<section id="geschichte" class="geschichte scene grain" data-scene="geschichte" aria-labelledby="geschichte-title">
+  <div class="stage wrap">
+    <div class="text">
+      <p class="eyebrow" data-reveal>Äthiopien, vor über 1.000 Jahren</p>
+      <h2 id="geschichte-title" data-reveal>Alles begann mit Neugier</h2>
+      <p class="lead" data-reveal>Vor über tausend Jahren sah der Hirte Kaldi in den Bergen Äthiopiens, wie seine Ziegen nach ein paar roten Beeren voller Energie herumsprangen. Er probierte sie selbst. So begann die Reise des Kaffees um die Welt.</p>
+    </div>
+    <div class="art" set:html={kaldi} />
+  </div>
+</section>
+
+<style>
+  .geschichte { background: linear-gradient(180deg, var(--paper) 0%, #f3ece4 100%); }
+  .stage { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); align-items: center; gap: clamp(24px, 5vw, 72px); padding-block: calc(var(--nav-h) + 24px) 48px; }
+  .text { display: grid; gap: 20px; max-width: 480px; }
+  h2 { color: var(--cafe); }
+  .art :global(svg) { width: 112%; max-width: none; height: auto; overflow: visible; }
+  .art :global(.ink) { fill: var(--cafe); }
+  .art :global(.paper) { fill: var(--paper); }
+  .art :global(.layer-goats .ink) { fill: var(--karare-dark); }
+
+  :global(html.motion) .geschichte { height: 260vh; }
+  :global(html.motion) .geschichte .stage { position: sticky; top: 0; height: 100svh; }
+  :global(html.motion) .geschichte .layer { opacity: 0; }
+
+  @media (max-width: 860px) {
+    .stage { grid-template-columns: 1fr; align-content: center; gap: 28px; }
+    .art :global(svg) { width: 100%; }
+  }
+</style>

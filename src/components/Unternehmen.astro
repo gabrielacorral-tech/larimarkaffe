@@ -1,0 +1,177 @@
+---
+import Icon from './Icon.astro';
+import { branchen, kontakt } from '../data/site';
+const sektoren = [
+  { icon: 'buero', label: 'Büros' },
+  { icon: 'praxis', label: 'Arztpraxen' },
+  { icon: 'hotel', label: 'Hotels' },
+  { icon: 'restaurant', label: 'Restaurants & Cafés' },
+  { icon: 'handel', label: 'Einzelhandel' },
+] as const;
+const vorteile = [
+  'Eine Verkostung, bei der Sie unsere Kaffees in Ruhe probieren',
+  'Beratung zu Kaffee und Zubereitung für Ihre Maschine: Siebträger, Vollautomat oder Filter',
+  'Frisch geröstet in Berlin, als ganze Bohne oder gemahlen',
+  'Einen festen Ansprechpartner, der Sie kennt',
+  'Katalog und Preise auf Anfrage',
+];
+---
+<section id="unternehmen" class="unternehmen" aria-labelledby="unternehmen-title">
+  <div class="wrap">
+    <div class="top">
+      <div class="text">
+        <p class="eyebrow" data-reveal>Für Unternehmen</p>
+        <h2 id="unternehmen-title" data-reveal>LARIMAR für Ihr Unternehmen</h2>
+        <p class="lead" data-reveal>Guter Kaffee sagt viel über einen Ort. Ob im Büro, im Wartezimmer, im Hotel oder im Restaurant: Wir beraten Sie persönlich und finden gemeinsam den Kaffee, der zu Ihnen und Ihren Gästen passt.</p>
+      </div>
+      <ul class="sektoren" role="list">
+        {sektoren.map((s) => <li data-reveal><Icon name={s.icon} size={34} /><span>{s.label}</span></li>)}
+      </ul>
+    </div>
+
+    <hr class="rule" />
+
+    <div class="bottom">
+      <div class="benefits">
+        <h3 data-reveal>Was Sie von uns bekommen</h3>
+        <ul role="list">
+          {vorteile.map((v) => <li data-reveal>{v}</li>)}
+        </ul>
+      </div>
+
+      <div id="anfrage" class="anfrage">
+        <h3>Verkostung oder Katalog anfragen</h3>
+        <form class="form" action="/api/anfrage" method="post" novalidate data-form>
+          <div class="row two">
+            <label class="field"><span>Name <em aria-hidden="true">*</em></span><input name="name" type="text" autocomplete="name" required /></label>
+            <label class="field"><span>Unternehmen <em aria-hidden="true">*</em></span><input name="unternehmen" type="text" autocomplete="organization" required /></label>
+          </div>
+          <label class="field"><span>Branche</span>
+            <select name="branche">
+              <option value="">Bitte wählen</option>
+              {branchen.map((b) => <option>{b}</option>)}
+            </select>
+          </label>
+          <div class="row two">
+            <label class="field"><span>E-Mail <em aria-hidden="true">*</em></span><input name="email" type="email" autocomplete="email" inputmode="email" required /></label>
+            <label class="field"><span>Telefon</span><input name="telefon" type="tel" autocomplete="tel" inputmode="tel" /></label>
+          </div>
+          <fieldset class="field checks">
+            <legend>Ich interessiere mich für</legend>
+            <label><input type="checkbox" name="interesse" value="Verkostung" data-interest-box="verkostung" /> Verkostung</label>
+            <label><input type="checkbox" name="interesse" value="Katalog & Preise" data-interest-box="katalog" /> Katalog &amp; Preise</label>
+            <label><input type="checkbox" name="interesse" value="Beratung" data-interest-box="beratung" /> Beratung</label>
+          </fieldset>
+          <label class="field"><span>Nachricht</span><textarea name="nachricht" rows="4"></textarea></label>
+          <div class="hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
+          <label class="consent">
+            <input type="checkbox" name="datenschutz" required />
+            <span>Ich habe die <a href="/datenschutz">Datenschutzerklärung</a> gelesen und stimme der Verarbeitung meiner Daten zu. <em aria-hidden="true">*</em></span>
+          </label>
+          <div class="submit">
+            <button class="btn btn-primary" type="submit">Anfrage senden</button>
+            <p class="hint">* Pflichtfelder</p>
+          </div>
+          <p class="status" role="status" aria-live="polite" data-status hidden></p>
+          <p class="sr-only" data-msg-ok>Danke! Miguel meldet sich innerhalb von {kontakt.antwortzeit} Werktagen persönlich bei Ihnen.</p>
+          <p class="sr-only" data-msg-err>Das hat leider nicht geklappt. Bitte schreiben Sie uns direkt an {kontakt.email}.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const status = form.querySelector<HTMLElement>('[data-status]')!;
+  const ok = form.querySelector('[data-msg-ok]')!.textContent!;
+  const err = form.querySelector('[data-msg-err]')!.textContent!;
+
+  // "Katalog & Preise anfordern" & Co. haken das passende Interesse vor
+  document.querySelectorAll<HTMLAnchorElement>('[data-interest]').forEach((a) =>
+    a.addEventListener('click', () => {
+      const box = form.querySelector<HTMLInputElement>(`[data-interest-box="${a.dataset.interest}"]`);
+      if (box) box.checked = true;
+    }),
+  );
+
+  const show = (msg: string, kind: 'ok' | 'err') => {
+    status.hidden = false;
+    status.textContent = msg;
+    status.dataset.kind = kind;
+  };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    form.querySelectorAll('.invalid').forEach((el) => el.classList.remove('invalid'));
+    const invalid = [...form.querySelectorAll<HTMLInputElement>('[required]')].filter((el) => !el.checkValidity());
+    if (invalid.length) {
+      invalid.forEach((el) => el.closest('.field, .consent')?.classList.add('invalid'));
+      invalid[0].focus();
+      show('Bitte füllen Sie die markierten Felder aus.', 'err');
+      return;
+    }
+    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+    btn.disabled = true;
+    btn.textContent = 'Wird gesendet …';
+    try {
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(String(res.status));
+      form.reset();
+      show(ok, 'ok');
+    } catch {
+      show(err, 'err');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Anfrage senden';
+    }
+  });
+</script>
+
+<style>
+  .unternehmen { padding-block: clamp(96px, 14vh, 160px); }
+  .top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 96px); align-items: end; padding-bottom: clamp(48px, 8vh, 80px); }
+  .text { display: grid; gap: 20px; }
+  .sektoren { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0; }
+  .sektoren li { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); font: 500 1.02rem var(--f-sans); color: var(--larimar-dark); }
+  .sektoren :global(.icon) { color: var(--karare-mid); flex: none; }
+
+  .bottom { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); padding-top: clamp(48px, 8vh, 80px); }
+  .benefits h3, .anfrage h3 { color: var(--cafe); margin-bottom: 20px; }
+  .benefits ul { list-style: none; margin: 0; padding: 0; }
+  .benefits li { position: relative; padding: 14px 0 14px 32px; border-top: 1px solid var(--line); }
+  .benefits li::before { content: ''; position: absolute; left: 4px; top: 1.45em; width: 12px; height: 6px; border-left: 1.5px solid var(--karare-mid); border-bottom: 1.5px solid var(--karare-mid); transform: rotate(-45deg); }
+
+  .anfrage { scroll-margin-top: calc(var(--nav-h) + 16px); }
+  .form { display: grid; gap: 18px; }
+  .row.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .field { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
+  .field > span, legend { font: 500 15px var(--f-sans); color: var(--larimar-dark); }
+  em { color: var(--karare-mid); font-style: normal; }
+  input[type=text], input[type=email], input[type=tel], select, textarea {
+    width: 100%; font: 400 16px/1.4 var(--f-text); color: var(--ink);
+    background: transparent; border: 0; border-bottom: 1.5px solid rgb(56 33 26 / 0.3); border-radius: 0;
+    padding: 12px 2px; transition: border-color 0.2s;
+  }
+  select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--larimar-dark) 50%), linear-gradient(135deg, var(--larimar-dark) 50%, transparent 50%); background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 28px; }
+  textarea { resize: vertical; min-height: 110px; }
+  input:focus, select:focus, textarea:focus { outline: none; border-bottom-color: var(--larimar-dark); box-shadow: 0 2px 0 -0.5px var(--larimar-dark); }
+  .checks { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+  .checks legend { margin-bottom: 8px; padding: 0; }
+  .checks label, .consent { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  input[type=checkbox] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--karare-mid); flex: none; }
+  .consent { font-size: 0.95rem; line-height: 1.5; }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .submit { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .hint { font-size: 0.85rem; color: var(--muted); }
+  .status { font: 500 1.05rem var(--f-sans); padding-top: 4px; }
+  .status[data-kind=ok] { color: #2f6b3a; }
+  .status[data-kind=err] { color: var(--karare-dark); }
+  .invalid input, .invalid select, .invalid textarea { border-bottom-color: var(--karare-dark); }
+  .consent.invalid span { color: var(--karare-dark); }
+
+  @media (max-width: 860px) {
+    .top, .bottom { grid-template-columns: 1fr; }
+    .row.two { grid-template-columns: 1fr; }
+  }
+</style>

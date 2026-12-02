@@ -1,0 +1,56 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import miguel from '../assets/img/miguel-halb.webp';
+import { kontakt } from '../data/site';
+const tel = kontakt.telefon.replace(/[^\d+]/g, '');
+---
+<section id="kontakt" class="kontakt grain" aria-labelledby="kontakt-title">
+  <div class="wrap grid">
+    <div class="portrait" data-reveal>
+      <Image src={miguel} alt="Miguel Martínez, Gründer von LARIMAR" widths={[380, 760]} sizes="(max-width: 860px) 80vw, 420px" />
+    </div>
+    <div class="text">
+      <h2 id="kontakt-title" data-reveal>Lassen Sie uns einen Kaffee trinken.</h2>
+      <blockquote data-reveal>
+        <p>Seit über zwölf Jahren arbeite ich im Vertrieb und im Kundenservice. Ich weiß, wie wichtig ein verlässlicher Partner ist. Für Details, Preise und Mengen bin ich persönlich für Sie da. Schreiben Sie mir oder rufen Sie an.</p>
+        <footer>— Miguel Martínez, Gründer von LARIMAR</footer>
+      </blockquote>
+      <ul class="channels" role="list" data-reveal>
+        <li><Icon name="mail" size={22} /><a href={`mailto:${kontakt.email}`}>{kontakt.email}</a></li>
+        <li><Icon name="phone" size={22} /><a href={`tel:${tel}`}>{kontakt.telefon}</a><span class="sep">·</span><a href={`https://wa.me/${tel.replace('+', '')}`} target="_blank" rel="noopener">WhatsApp</a></li>
+        <li><Icon name="instagram" size={22} /><a href={kontakt.instagram} target="_blank" rel="noopener">@larimarkaffee</a></li>
+        <li><Icon name="tiktok" size={22} /><a href={kontakt.tiktok} target="_blank" rel="noopener">@larimarkaffee</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="closing wrap">
+    <p class="cafecito serif" data-write>„Un cafecito, bitte.“</p>
+    <p class="tag">LARIMAR · Lebensfreude, die man schmeckt.</p>
+  </div>
+</section>
+
+<style>
+  .kontakt { padding-block: clamp(96px, 14vh, 160px) clamp(64px, 10vh, 110px); background: linear-gradient(180deg, var(--paper) 0%, #f6e6de 100%); }
+  .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
+  .portrait { max-width: 440px; justify-self: center; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent 100%); mask-image: linear-gradient(180deg, #000 70%, transparent 100%); }
+  .portrait :global(img) { width: 100%; height: auto; }
+  .text { display: grid; gap: 26px; }
+  h2 { color: var(--cafe); }
+  blockquote { margin: 0; padding-left: 22px; border-left: 1.5px solid var(--karare-mid); }
+  blockquote p { font: 400 clamp(1.2rem, 1.8vw, 1.45rem)/1.5 var(--f-serif); color: var(--ink); }
+  blockquote footer { margin-top: 14px; font: 500 15px var(--f-sans); color: var(--muted); }
+  .channels { list-style: none; margin: 0; padding: 0; }
+  .channels li { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); font: 500 1.05rem var(--f-sans); color: var(--larimar-dark); flex-wrap: wrap; }
+  .channels :global(.icon) { color: var(--karare-mid); }
+  .channels a { text-decoration: none; }
+  .channels a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .sep { color: var(--muted); }
+
+  .closing { text-align: center; margin-top: clamp(80px, 14vh, 160px); display: grid; gap: 14px; justify-items: center; }
+  .cafecito { font-size: clamp(3rem, 9vw, 7.5rem); line-height: 1; color: var(--karare-dark); }
+  :global(html.motion) .cafecito { clip-path: inset(-10% 100% -20% 0); }
+  .tag { font: 600 0.8rem var(--f-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--larimar-dark); }
+
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .portrait { max-width: 300px; } }
+</style>

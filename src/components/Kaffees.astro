@@ -1,0 +1,138 @@
+---
+import { Image } from 'astro:assets';
+import { kaffees } from '../data/site';
+import familia from '../assets/img/familia.webp';
+const etiketten = import.meta.glob<{ default: ImageMetadata }>('../assets/img/etikett-*.webp', { eager: true });
+const etikett = (id: string) => etiketten[`../assets/img/etikett-${id}.webp`].default;
+---
+<section id="kaffees" class="kaffees" aria-labelledby="kaffees-title">
+  <div class="intro-scene scene" data-scene="familie">
+    <div class="stage">
+      <div class="photo" data-zoom>
+        <Image src={familia} alt="Die drei LARIMAR-Kaffees Tabi, Castillo Karare und Caturra nebeneinander auf Holztellern vor Marmor" widths={[760, 1448]} sizes="100vw" loading="lazy" />
+      </div>
+      <div class="fade" aria-hidden="true"></div>
+      <div class="head wrap">
+        <h2 id="kaffees-title">Unsere Kaffees</h2>
+        <p class="lead">Drei Kaffees, drei Charaktere. Alle als ganze Bohne oder gemahlen erhältlich.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <ul class="cards" role="list" data-cards>
+      {kaffees.map((k) => (
+        <li class={`card card-${k.id} grain`} data-card>
+          <div class="visual">
+            <div class="label-tilt" data-tilt>
+              <Image src={etikett(k.etikett)} alt={`Etikett ${k.name}`} widths={[310, 620]} sizes="(max-width: 860px) 72vw, 300px" class="label" />
+            </div>
+            <button class="flavor-toggle" type="button" aria-expanded="false" aria-controls={`flavor-${k.id}`}>
+              Geschmacksprofil
+            </button>
+            <div class="flavor" id={`flavor-${k.id}`} role="region" aria-label={`Geschmacksprofil ${k.name}`}>
+              <p class="flavor-title">In der Tasse</p>
+              <ul role="list">{k.geschmack.map((g) => <li>{g}</li>)}</ul>
+              <p class="roast" aria-label={`Röstung: ${k.roestung.label}, ${k.roestung.stufe} von 5`}>
+                <span aria-hidden="true">{Array.from({ length: 5 }, (_, i) => (i < k.roestung.stufe ? '●' : '○')).join('')}</span>
+                Röstung: {k.roestung.label}
+              </p>
+            </div>
+          </div>
+          <div class="body">
+            <h3>{k.name}</h3>
+            <p class="claim">{k.claim}</p>
+            <dl>
+              <div><dt>Herkunft</dt><dd>{k.herkunft}</dd></div>
+              <div><dt>Produzent</dt><dd>{k.produzent}</dd></div>
+              <div><dt>Varietät · Aufbereitung</dt><dd>{k.varietaet}</dd></div>
+              <div><dt>Geschmack</dt><dd>{k.geschmack.join(', ')}</dd></div>
+              <div><dt>Röstung</dt><dd><span class="dots" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => (i < k.roestung.stufe ? '●' : '○')).join('')}</span> {k.roestung.label}</dd></div>
+              <div><dt>Ideal für</dt><dd>{k.idealFuer}</dd></div>
+              <div><dt>Packung</dt><dd>{k.packung}</dd></div>
+            </dl>
+          </div>
+        </li>
+      ))}
+    </ul>
+    <div class="cards-cta">
+      <a class="btn btn-primary" href="#anfrage" data-interest="katalog">Katalog &amp; Preise anfordern</a>
+    </div>
+  </div>
+</section>
+
+<style>
+  .kaffees { padding-bottom: clamp(80px, 12vh, 140px); }
+  .stage { position: relative; min-height: 100svh; overflow: hidden; background: #efe6da; }
+  .photo { position: absolute; inset: 0; }
+  .photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
+  .fade { position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(0deg, var(--paper), rgb(247 243 238 / 0)); }
+  .head { position: relative; z-index: 2; min-height: 100svh; display: grid; align-content: start; gap: 14px; padding-top: calc(var(--nav-h) + 4vh); }
+  .head h2 { color: var(--cafe); }
+  .head .lead { max-width: 32ch; color: var(--ink); }
+  .head::before { content: ''; position: absolute; inset: 0 -100vw auto; height: 46%; z-index: -1; background: linear-gradient(180deg, rgb(247 243 238 / 0.9), rgb(247 243 238 / 0)); }
+
+  :global(html.motion) .kaffees .intro-scene { height: 170vh; }
+  :global(html.motion) .kaffees .intro-scene .stage { position: sticky; top: 0; height: 100svh; }
+
+  .cards { list-style: none; margin: clamp(-80px, -8vh, -40px) 0 0; padding: 0; position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 32px); }
+  .card { --c-dark: var(--karare-dark); --c-mid: var(--karare-mid); --c-light: var(--karare-light); border-radius: 22px; overflow: hidden; background: linear-gradient(180deg, var(--c-light) 0%, color-mix(in srgb, var(--c-light) 45%, var(--paper)) 70%, var(--paper) 100%); color: var(--ink); }
+  .card-tabi { --c-dark: var(--tabi-dark); --c-mid: var(--tabi-mid); --c-light: var(--tabi-light); }
+  .card-caturra { --c-dark: var(--caturra-dark); --c-mid: var(--caturra-mid); --c-light: var(--caturra-light); }
+
+  .visual { position: relative; padding: 32px 28px 8px; perspective: 900px; display: grid; place-items: center; }
+  .label-tilt { width: min(78%, 300px); transform-style: preserve-3d; will-change: transform; }
+  .label { width: 100%; height: auto; border-radius: 10px; box-shadow: 0 1px 0 rgb(0 0 0 / 0.04); }
+
+  .flavor-toggle {
+    position: absolute; right: 16px; top: 16px; z-index: 2;
+    font: 600 12px/1 var(--f-sans); letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--c-dark); background: rgb(255 255 255 / 0.7); border: 1px solid color-mix(in srgb, var(--c-dark) 30%, transparent);
+    border-radius: 999px; padding: 10px 14px; cursor: pointer; min-height: 36px;
+  }
+  .flavor {
+    position: absolute; inset: 16px; z-index: 1; border-radius: 16px;
+    display: grid; align-content: center; justify-items: center; gap: 14px; text-align: center; padding: 24px;
+    background: color-mix(in srgb, var(--c-light) 88%, transparent); backdrop-filter: blur(6px);
+    color: var(--c-dark); opacity: 0; visibility: hidden; transform: scale(0.98); transition: opacity 0.35s, transform 0.35s, visibility 0.35s;
+  }
+  .flavor-title { font: 600 12px var(--f-sans); letter-spacing: 0.2em; text-transform: uppercase; }
+  .flavor ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .flavor li { font: 400 clamp(1.3rem, 2vw, 1.6rem)/1.25 var(--f-serif); }
+  .roast { font: 500 14px var(--f-sans); }
+  .roast span { letter-spacing: 0.15em; margin-right: 6px; }
+  .card:hover .flavor, .card.is-open .flavor, .flavor:focus-within { opacity: 1; visibility: visible; transform: none; }
+  @media (hover: hover) { .flavor-toggle { opacity: 0.85; } }
+
+  .body { padding: 18px 28px 30px; display: grid; gap: 14px; }
+  h3 { color: var(--c-dark); font-size: 1.6rem; }
+  .claim { font-size: 1.02rem; color: var(--ink); }
+  dl { margin: 6px 0 0; display: grid; }
+  dl div { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--c-dark) 18%, transparent); }
+  dt { font: 600 11px/1.6 var(--f-sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-dark); padding-top: 2px; }
+  dd { margin: 0; font-size: 0.95rem; line-height: 1.5; }
+  .dots { color: var(--c-dark); letter-spacing: 0.1em; }
+
+  .cards-cta { display: flex; justify-content: center; margin-top: clamp(32px, 6vh, 56px); }
+
+  @media (max-width: 760px), (max-aspect-ratio: 4/5) {
+    .stage { min-height: 0; }
+    .photo { position: relative; inset: auto; aspect-ratio: 4 / 3; margin-top: calc(var(--nav-h) + 120px); }
+    .head { position: absolute; inset: 0 0 auto; min-height: 0; }
+    .head::before { display: none; }
+    :global(html.motion) .kaffees .intro-scene { height: auto; }
+    :global(html.motion) .kaffees .intro-scene .stage { position: relative; height: auto; }
+    .cards { margin-top: 24px; }
+  }
+  @media (max-width: 860px) {
+    .cards {
+      grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%;
+      overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+      margin-inline: calc(var(--gutter) * -1); padding: 0 var(--gutter) 12px; scroll-padding-inline: var(--gutter);
+      scrollbar-width: none;
+    }
+    .cards::-webkit-scrollbar { display: none; }
+    .card { scroll-snap-align: start; }
+    dl div { grid-template-columns: 1fr; gap: 2px; }
+  }
+</style>

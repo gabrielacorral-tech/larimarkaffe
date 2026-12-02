@@ -1,0 +1,62 @@
+---
+import mapa from '../assets/svg/mapa.svg?raw';
+import rama from '../assets/svg/rama.svg?raw';
+const ramaInner = rama.replace(/<\?xml[^>]*>/, '').replaceAll('<path ', '<path pathLength="1" ');
+---
+<section id="herkunft" class="herkunft grain" data-scene="herkunft" aria-labelledby="herkunft-title">
+  <div class="wrap grid">
+    <div class="text">
+      <p class="eyebrow" data-reveal>Santander · Huila · Berlin</p>
+      <h2 id="herkunft-title" data-reveal>Von der Finca nach Berlin</h2>
+      <p class="lead" data-reveal>Wir kennen die Menschen hinter jedem Kaffee: Julián Cote auf der Finca Karare in Santander und Familie Bautista auf der Finca El Rincón in Huila. Ihr Kaffee wächst auf 1.650 bis 1.950 Metern Höhe. In Berlin rösten wir ihn frisch, damit Sie in jeder Tasse schmecken, woher er kommt.</p>
+    </div>
+    <div class="map" set:html={mapa} />
+    <div class="rama" aria-hidden="true" set:html={ramaInner} />
+  </div>
+  <div class="wrap">
+    <ul class="facts" role="list">
+      <li data-fact><span class="num serif">2</span><span class="lbl">Familien-Fincas in Kolumbien</span></li>
+      <li data-fact><span class="num serif">Frisch</span><span class="lbl">geröstet in Berlin</span></li>
+      <li data-fact><span class="num serif">1</span><span class="lbl">fester Ansprechpartner</span></li>
+    </ul>
+  </div>
+</section>
+
+<style>
+  .herkunft { padding-block: clamp(96px, 14vh, 160px) clamp(64px, 10vh, 120px); background: linear-gradient(180deg, #f3ece4 0%, var(--larimar-light) 140%); overflow: hidden; }
+  .grid { position: relative; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+  .text { display: grid; gap: 20px; position: relative; z-index: 1; }
+  .map :global(svg) { width: 100%; height: auto; overflow: visible; }
+  .map :global(.land path) { fill: #e6ddd2; }
+  .map :global(.land-hi) { fill: var(--larimar-light); stroke: var(--larimar-mid); stroke-width: 0.8; }
+  .map :global(.route) { fill: none; stroke: var(--karare-mid); stroke-width: 2.2; stroke-linecap: round; }
+  .map :global(.pin-dot) { fill: var(--karare-mid); }
+  .map :global(.pin-pulse) { fill: var(--karare-mid); opacity: 0.18; transform-box: fill-box; transform-origin: center; }
+  :global(html.motion) .map :global(.pin-pulse) { animation: pulse 2.4s ease-out infinite; }
+  .map :global(.pin-name) { font: 600 17px var(--f-sans); fill: var(--larimar-dark); }
+  .map :global(.pin-sub) { font: 400 13px var(--f-text); fill: var(--cafe); }
+  @keyframes pulse { 0% { transform: scale(0.6); opacity: 0.35; } 100% { transform: scale(2.2); opacity: 0; } }
+
+  .rama { position: absolute; right: -6%; bottom: -18%; width: clamp(180px, 26vw, 340px); color: var(--karare-mid); opacity: 0.9; pointer-events: none; transform: rotate(-18deg); }
+  .rama :global(svg) { width: 100%; height: auto; }
+  .rama :global(path) { stroke-width: 1.4; }
+  .rama :global(.occ) { fill: transparent; }
+
+  .facts { list-style: none; margin: clamp(48px, 8vh, 88px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
+  .facts li { display: grid; gap: 6px; padding: 24px clamp(12px, 3vw, 40px); border-left: 1px solid var(--line); }
+  .facts li:first-child { border-left: 0; padding-left: 0; }
+  .num { font-size: clamp(2.6rem, 5vw, 4rem); line-height: 1; color: var(--karare-dark); }
+  .lbl { font: 500 1.05rem/1.35 var(--f-sans); color: var(--larimar-dark); }
+
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+    .rama { right: -20%; bottom: auto; top: -8%; width: 180px; opacity: 0.5; }
+    .facts { grid-template-columns: 1fr; }
+    .map :global(.pin-name) { font-size: 34px; }
+    .map :global(.pin-sub) { display: none; }
+    .map :global(.route) { stroke-width: 4; }
+    .map :global(.pin-dot) { r: 9; }
+    .facts li { border-left: 0; border-top: 1px solid var(--line); padding: 20px 0; }
+    .facts li:first-child { border-top: 0; }
+  }
+</style>

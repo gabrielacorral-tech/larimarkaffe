@@ -1,0 +1,27 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Geschichte from '../components/Geschichte.astro';
+import Wurzeln from '../components/Wurzeln.astro';
+import Herkunft from '../components/Herkunft.astro';
+import Kaffees from '../components/Kaffees.astro';
+import Unternehmen from '../components/Unternehmen.astro';
+import Kontakt from '../components/Kontakt.astro';
+---
+<Base>
+  <link slot="head" rel="preload" as="image" href="/seq/orbit-m/0001.webp" media="(max-width: 760px), (max-aspect-ratio: 4/5)" />
+  <link slot="head" rel="preload" as="image" href="/seq/orbit-d/0001.webp" media="(min-width: 761px) and (min-aspect-ratio: 4/5)" />
+  <Hero />
+  <Geschichte />
+  <Wurzeln />
+  <Herkunft />
+  <Kaffees />
+  <Unternehmen />
+  <Kontakt />
+</Base>
+
+<script>
+  import { initMotion, initCards } from '../scripts/motion';
+  initCards();
+  initMotion();
+</script>

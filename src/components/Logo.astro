@@ -1,0 +1,22 @@
+---
+import logo from '../assets/svg/logo.svg?raw';
+interface Props { class?: string; draw?: boolean; label?: string }
+const { class: cls = '', draw = false, label = 'LARIMAR' } = Astro.props;
+// draw: duplicates the glyphs as outlines so they can be "written" stroke by stroke before the fill fades in
+const inner = logo.replace(/^<svg[^>]*>/, '').replace(/<\/svg>$/, '');
+const viewBox = logo.match(/viewBox="([^"]+)"/)?.[1];
+---
+<svg
+  class:list={['logo', cls, { 'logo-draw': draw }]}
+  viewBox={viewBox}
+  role="img"
+  aria-label={label}
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <g class="logo-fill" fill="currentColor" set:html={inner} />
+  {draw && <g class="logo-stroke" fill="none" stroke="currentColor" stroke-width="1.2" set:html={inner.replaceAll('<path ', '<path pathLength="1" ')} />}
+</svg>
+
+<style>
+  .logo { width: 100%; height: auto; overflow: visible; }
+</style>
