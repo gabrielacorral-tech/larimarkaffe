@@ -36,43 +36,51 @@ function seqIn(scope: Element, sel: string) {
   return createSequence(el); // blendet das Standbild aus, sobald das erste Bild gezeichnet ist
 }
 
+const DESKTOP = '(min-width: 861px)';
+const MOBILE = '(max-width: 860px)';
+
 function hero() {
   const s = document.querySelector('[data-scene="hero"]');
   if (!s) return;
   const orbit = seqIn(s, '.seq-orbit');
-  const pour = seqIn(s, '.seq-pour');
-  // Hero-Bilder erst laden, wenn die Seite steht (erster Bildschirm bleibt schnell)
-  const start = () => { orbit?.load(); setTimeout(() => pour?.load(), 600); };
-  if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+  const mm = gsap.matchMedia();
 
-  const m1 = s.querySelector('.m1'), m2 = s.querySelector('.m2'), m3 = s.querySelector('.m3');
-  const pourEl = s.querySelector('.seq-pour'), orbitEl = s.querySelector('.seq-orbit');
-  const hint = s.querySelector('.scroll-hint');
-  gsap.set([m2, m3], { autoAlpha: 0, y: 30 });
+  // Desktop: lange, angeheftete Szene – Tüte dreht sich, dann der Kaffee-Strahl
+  mm.add(DESKTOP, () => {
+    const pour = seqIn(s, '.seq-pour');
+    const start = () => { orbit?.load(); setTimeout(() => pour?.load(), 600); };
+    if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+    const m1 = s.querySelector('.m1'), m2 = s.querySelector('.m2'), m3 = s.querySelector('.m3');
+    const pourEl = s.querySelector('.seq-pour'), orbitEl = s.querySelector('.seq-orbit');
+    gsap.set([m2, m3], { autoAlpha: 0, y: 30 });
+    const tl = gsap.timeline({ defaults: { ease: 'none' } })
+      .to(m1, { autoAlpha: 0, y: -30, duration: 0.6 }, 1.4)
+      .to(m2, { autoAlpha: 1, y: 0, duration: 0.6 }, 2.0)
+      .to(m2, { autoAlpha: 0, y: -30, duration: 0.6 }, 4.0)
+      .to(pourEl, { opacity: 1, duration: 0.45 }, 4.5)
+      .to(orbitEl, { opacity: 0, duration: 0.3 }, 4.65)
+      .to(m3, { autoAlpha: 1, y: 0, duration: 0.8 }, 6.6)
+      .to({}, { duration: 0.6 }, 9.4);
+    ScrollTrigger.create({
+      trigger: s, start: 'top top', end: 'bottom bottom', scrub: true, animation: tl,
+      onUpdate: (st) => { orbit?.setProgress(range(st.progress, 0, 0.47)); pour?.setProgress(range(st.progress, 0.47, 0.97)); },
+    });
+  });
 
-  const tl = gsap.timeline({ defaults: { ease: 'none' } })
-    .to(hint, { autoAlpha: 0, duration: 0.3 }, 0)
-    .to(m1, { autoAlpha: 0, y: -30, duration: 0.6 }, 1.4)
-    .to(m2, { autoAlpha: 1, y: 0, duration: 0.6 }, 2.0)
-    .to(m2, { autoAlpha: 0, y: -30, duration: 0.6 }, 4.0)
-    .to(pourEl, { opacity: 1, duration: 0.45 }, 4.5)
-    .to(orbitEl, { opacity: 0, duration: 0.3 }, 4.65)
-    .to(m3, { autoAlpha: 1, y: 0, duration: 0.8 }, 6.6)
-    .to({}, { duration: 0.6 }, 9.4);
-
-  ScrollTrigger.create({
-    trigger: s, start: 'top top', end: 'bottom bottom', scrub: true, animation: tl,
-    onUpdate: (st) => {
-      const p = st.progress;
-      orbit?.setProgress(range(p, 0, 0.47));
-      pour?.setProgress(range(p, 0.47, 0.97));
-    },
+  // Mobil: kurz, nicht angeheftet – nur die Tüte dreht sich beim Vorbeiscrollen
+  mm.add(MOBILE, () => {
+    const start = () => orbit?.load();
+    if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+    ScrollTrigger.create({
+      trigger: s.querySelector('.media'), start: 'top 70%', end: 'bottom top', scrub: true,
+      onUpdate: (st) => orbit?.setProgress(st.progress),
+    });
   });
 }
 
 function geschichte() {
   const s = document.querySelector('[data-scene="geschichte"]');
-  if (!s) return;
+  if (!s || !matchMedia(DESKTOP).matches) return; // mobil: ohne Animation
   const L = (k: string) => s.querySelector(`.layer-${k}`);
   const tl = gsap.timeline({ defaults: { ease: 'power2.out' } })
     .fromTo(L('bg'), { autoAlpha: 0, y: 40 }, { autoAlpha: 1, y: 0, duration: 1 }, 0)

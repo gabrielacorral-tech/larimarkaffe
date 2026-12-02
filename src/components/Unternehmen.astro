@@ -42,9 +42,16 @@ const vorteile = [
 
       <div id="anfrage" class="anfrage">
         <h3>Verkostung oder Katalog anfragen</h3>
-        <div class="success" data-success tabindex="-1" hidden>
-          <p class="success-title serif">Danke!</p>
-          <p data-success-text>Miguel meldet sich innerhalb von {kontakt.antwortzeit} Werktagen persönlich bei Ihnen.</p>
+        <div class="success" data-success tabindex="-1" role="status" hidden>
+          <svg class="success-icon" viewBox="0 0 64 64" aria-hidden="true"><path d="M14 30h30v8a15 15 0 0 1-15 15h0a15 15 0 0 1-15-15z" /><path d="M44 33h3a6 6 0 0 1 0 12h-4" /><path d="M23 14c-2 3 2 5 0 8M30 11c-2 3 2 5 0 8M37 14c-2 3 2 5 0 8" /><path d="M10 57h40" /></svg>
+          <p class="success-title serif">Danke, das hat geklappt!</p>
+          <p>Ihre Anfrage ist bei Miguel angekommen. Er meldet sich innerhalb von {kontakt.antwortzeit} Werktagen persönlich bei Ihnen.</p>
+          <ol class="next" aria-label="So geht es weiter">
+            <li><span>1</span>Miguel liest Ihre Anfrage</li>
+            <li><span>2</span>Er ruft Sie an oder schreibt Ihnen</li>
+            <li><span>3</span>Gemeinsam vereinbaren Sie die Verkostung</li>
+          </ol>
+          <p class="success-alt">Eilig? Rufen Sie direkt an: <a href={`tel:${kontakt.telefon.replace(/[^\d+]/g, '')}`}>{kontakt.telefon}</a></p>
           <button type="button" class="btn btn-ghost" data-again>Weitere Anfrage senden</button>
         </div>
         <form class="form" action="/api/anfrage" method="post" novalidate data-form>
@@ -64,13 +71,14 @@ const vorteile = [
               <p class="error" id="f-firma-err" data-error></p>
             </div>
           </div>
-          <div class="field" data-field>
-            <label for="f-branche">Branche</label>
-            <select id="f-branche" name="branche">
-              <option value="">Bitte wählen</option>
-              {branchen.map((b) => <option>{b}</option>)}
-            </select>
-          </div>
+          <fieldset class="field chips">
+            <legend>Branche <span class="opt">(optional)</span></legend>
+            <div class="chip-row">
+              {branchen.map((b) => (
+                <label class="chip"><input type="radio" name="branche" value={b} /><span>{b}</span></label>
+              ))}
+            </div>
+          </fieldset>
           <div class="row two">
             <div class="field" data-field>
               <label for="f-email">E-Mail <em aria-hidden="true">*</em><span class="sr-only">(Pflichtfeld)</span></label>
@@ -83,11 +91,13 @@ const vorteile = [
               <p class="error" id="f-tel-err" data-error></p>
             </div>
           </div>
-          <fieldset class="field checks">
-            <legend>Ich interessiere mich für</legend>
-            <label><input type="checkbox" name="interesse" value="Verkostung" data-interest-box="verkostung" /> Verkostung</label>
-            <label><input type="checkbox" name="interesse" value="Katalog & Preise" data-interest-box="katalog" /> Katalog &amp; Preise</label>
-            <label><input type="checkbox" name="interesse" value="Beratung" data-interest-box="beratung" /> Beratung</label>
+          <fieldset class="field chips">
+            <legend>Ich interessiere mich für <span class="opt">(Mehrfachauswahl)</span></legend>
+            <div class="chip-row">
+              <label class="chip"><input type="checkbox" name="interesse" value="Verkostung" data-interest-box="verkostung" /><span>Verkostung</span></label>
+              <label class="chip"><input type="checkbox" name="interesse" value="Katalog & Preise" data-interest-box="katalog" /><span>Katalog &amp; Preise</span></label>
+              <label class="chip"><input type="checkbox" name="interesse" value="Beratung" data-interest-box="beratung" /><span>Beratung</span></label>
+            </div>
           </fieldset>
           <div class="field" data-field>
             <label for="f-msg">Nachricht <span class="opt">(optional)</span></label>
@@ -220,7 +230,8 @@ const vorteile = [
       summary.hidden = true;
       form.hidden = true;
       success.hidden = false;
-      success.focus();
+      success.focus({ preventScroll: true });
+      success.scrollIntoView({ block: 'center', behavior: 'smooth' });
     } catch {
       showStatus('[data-msg-err]');
     } finally {
@@ -261,12 +272,20 @@ const vorteile = [
     background: transparent; border: 0; border-bottom: 1.5px solid rgb(56 33 26 / 0.3); border-radius: 0;
     padding: 12px 2px; transition: border-color 0.2s;
   }
-  select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--title) 50%), linear-gradient(135deg, var(--title) 50%, transparent 50%); background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 28px; }
+  select { -webkit-appearance: none; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--title) 50%), linear-gradient(135deg, var(--title) 50%, transparent 50%); background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 28px; }
   textarea { resize: vertical; min-height: 110px; }
   input:focus, select:focus, textarea:focus { outline: none; border-bottom-color: var(--title); box-shadow: 0 2px 0 -0.5px var(--title); }
-  .checks { display: flex; flex-wrap: wrap; gap: 10px 24px; }
-  .checks legend { margin-bottom: 8px; padding: 0; font: 500 15px var(--f-sans); color: var(--title); }
-  .checks label, .consent { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .chips { display: grid; gap: 10px; }
+  .chips legend { margin-bottom: 10px; padding: 0; font: 500 15px var(--f-sans); color: var(--title); }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { position: relative; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .chip span { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 16px; border: 1px solid rgb(74 44 32 / 0.3); border-radius: 999px; font: 500 15px var(--f-sans); color: var(--title); transition: background-color .2s, border-color .2s, color .2s; }
+  .chip:hover span { border-color: var(--title); }
+  .chip input:checked + span { background: var(--title); border-color: var(--title); color: var(--paper); }
+  .chip input:checked + span::before { content: ''; width: 9px; height: 5px; border-left: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg) translateY(-1px); }
+  .chip input:focus-visible + span { outline: 3px solid var(--accent-soft); outline-offset: 2px; }
+  .consent { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
   input[type=checkbox] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--karare-mid); flex: none; }
   .consent { font-size: 0.95rem; line-height: 1.5; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
@@ -280,9 +299,12 @@ const vorteile = [
     .benefits li:nth-child(even) { border-left: 1px solid var(--line); }
     .row.two { grid-template-columns: 1fr; }
   }
-  @media (max-width: 520px) {
+  @media (max-width: 640px) {
     .benefits ul { grid-template-columns: 1fr; }
-    .benefits li:nth-child(even) { border-left: 0; }
+    .benefits li, .benefits li:nth-child(even), .benefits li:not(:nth-child(3n + 1)) { border-left: 0; }
+    .benefits li { display: flex; align-items: flex-start; gap: 14px; text-align: left; padding: 13px 0; font-size: 1rem; }
+    .benefits li::before { flex: none; margin-top: 7px; }
+    .benefits h3 { margin-bottom: 16px; }
   }
   .field > label { font: 500 15px var(--f-sans); color: var(--title); }
   .opt { font-weight: 400; color: var(--muted); font-size: 0.9em; }
@@ -309,8 +331,15 @@ const vorteile = [
   @keyframes spin { to { transform: rotate(360deg); } }
   @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
 
-  .success { display: grid; gap: 14px; justify-items: center; text-align: center; padding: clamp(32px, 6vh, 56px) 24px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .success { display: grid; gap: 16px; justify-items: center; text-align: center; padding: clamp(36px, 6vh, 64px) clamp(20px, 5vw, 56px); border-radius: 24px; background: color-mix(in srgb, var(--karare-light) 45%, var(--paper)); }
   .success:focus { outline: none; }
-  .success .success-title { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.1; color: var(--karare-dark); }
-  .success p { font-size: 1.1rem; max-width: 40ch; }
+  .success-icon { width: 64px; height: 64px; fill: none; stroke: var(--karare-dark); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .success .success-title { font-size: clamp(1.8rem, 4vw, 2.6rem); line-height: 1.1; color: var(--karare-dark); }
+  .success > p { font-size: 1.08rem; max-width: 44ch; }
+  .next { list-style: none; margin: 8px 0 4px; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 620px; text-align: left; }
+  .next li { display: flex; gap: 10px; align-items: flex-start; font: 500 0.95rem/1.35 var(--f-sans); color: var(--title); padding-top: 12px; border-top: 1px solid var(--line); }
+  .next span { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--title); color: var(--paper); font: 600 12px var(--f-sans); }
+  .success > p.success-alt { font-size: 0.95rem; color: var(--muted); }
+  .success-alt a { color: var(--title); font-weight: 500; }
+  @media (max-width: 640px) { .next { grid-template-columns: 1fr; } }
 </style>

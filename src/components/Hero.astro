@@ -88,31 +88,32 @@ import avatar from '../assets/img/miguel-avatar.webp';
   :global(html:not(.motion)) .media :global(.seq-pour) { display: none; }
 
   /* Mit Bewegung: langer Scroll-Raum, Bühne klebt */
-  :global(html.motion) .hero { height: 460vh; }
-  :global(html.motion) .hero .stage { position: sticky; top: 0; height: 100svh; }
-  :global(html.motion) .hero .m2, :global(html.motion) .hero .m3 { opacity: 0; visibility: hidden; }
+  @media (min-width: 861px) {
+    :global(html.motion) .hero { height: 460vh; }
+    :global(html.motion) .hero .stage { position: sticky; top: 0; height: 100svh; }
+    :global(html.motion) .hero .m2, :global(html.motion) .hero .m3 { opacity: 0; visibility: hidden; }
+  }
 
   @media (max-width: 860px) {
-    /* Mobil: Titel + Logo oben, Video volle Breite, darunter Miguel + Text */
-    .stage { display: flex; flex-direction: column; justify-content: flex-start; gap: 0; padding: calc(var(--nav-h) + 6px) 0 16px; }
-    .m-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 0 var(--gutter) 14px; color: var(--title); }
+    /* Mobil: Titel + Logo, Video volle Breite, Miguel + Text; kurz und nicht angeheftet */
+    .stage { display: flex; flex-direction: column; gap: 0; min-height: 0; padding: calc(var(--nav-h) + 16px) 0 40px; }
+    .m-head { order: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding: 0 var(--gutter) 24px; color: var(--title); }
     .m-pre { font: 600 clamp(1.5rem, 6.4vw, 2rem)/1.1 var(--f-sans); letter-spacing: -0.015em; }
     .m-logo { width: clamp(150px, 44vw, 210px); color: var(--cafe); transform: translateY(2px); }
-    .media { order: 1; width: 100%; height: min(44svh, 120vw); aspect-ratio: auto; border-radius: 0; flex: none; }
-    .text { order: 2; padding: 20px var(--gutter) 0; flex: 1; }
-    .moment { gap: 14px; align-content: start; max-width: none; }
+    .media { order: 1; width: 100%; height: min(56svh, 125vw); aspect-ratio: auto; border-radius: 0; flex: none; }
+    .media :global(.seq-pour) { display: none; }
+    .text { order: 2; padding: 32px var(--gutter) 0; display: grid; gap: 40px; }
+    .moment { grid-area: auto; gap: 16px; align-content: start; max-width: none; }
     .hero-logo { display: none; }
     h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-    .intro { gap: 12px; }
+    .intro { gap: 14px; }
     .avatar { width: 56px; height: 56px; }
     .lead { font-size: 1rem; }
     .big { font-size: 1.22rem; }
-    .ctas .btn { flex: 1 1 auto; min-height: 46px; }
     .ctas { flex-wrap: nowrap; }
-    .ctas .btn { padding-inline: 1em; font-size: 16px; }
-    /* „Lebensfreude, die man schmeckt.“ tiefer und zentriert */
-    .m3 { align-content: center; justify-items: center; text-align: center; padding-top: 1vh; }
+    .ctas .btn { flex: 1 1 auto; min-height: 48px; padding-inline: 1em; font-size: 16px; }
+    .m2 { padding-top: 32px; border-top: 1px solid var(--line); }
+    .m3 { justify-items: center; text-align: center; }
     .signature { font-size: clamp(2.2rem, 10vw, 3rem); }
-    :global(html:not(.motion)) .text { gap: 28px; }
   }
 </style>
