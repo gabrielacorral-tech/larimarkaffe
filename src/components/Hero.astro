@@ -46,13 +46,14 @@ import avatar from '../assets/img/miguel-avatar.webp';
   .hero { position: relative; background: var(--paper); }
   .stage {
     position: relative; min-height: 100svh;
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(24px, 4vw, 64px);
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: clamp(56px, 9vw, 160px);
     padding-block: calc(var(--nav-h) + 16px) 32px; color: var(--title);
   }
 
   .text { display: grid; }
   .m-head { display: none; }
-  .moment { grid-area: 1 / 1; max-width: 540px; display: grid; gap: 22px; align-content: center; }
+  .moment { grid-area: 1 / 1; max-width: 520px; display: grid; gap: 28px; align-content: center; }
+  .hero-logo + h1 { margin-top: 10px; }
   .hero-logo { width: min(320px, 70vw); color: var(--cafe); }
   h1 { font-size: clamp(2.3rem, 4.4vw, 3.6rem); }
   .intro { display: flex; gap: 16px; align-items: center; }
@@ -65,7 +66,7 @@ import avatar from '../assets/img/miguel-avatar.webp';
 
   /* Video rechts, kleiner = schärfer; wie ein Foto mit runden Ecken, ohne Schatten */
   .media {
-    position: relative; justify-self: center;
+    position: relative; justify-self: end;
     height: min(80svh, 820px); aspect-ratio: 3 / 4; max-width: 100%;
     border-radius: 28px; overflow: hidden; isolation: isolate;
   }
