@@ -42,20 +42,46 @@ const vorteile = [
 
       <div id="anfrage" class="anfrage">
         <h3>Verkostung oder Katalog anfragen</h3>
+        <div class="success" data-success tabindex="-1" hidden>
+          <p class="success-title serif">Danke!</p>
+          <p data-success-text>Miguel meldet sich innerhalb von {kontakt.antwortzeit} Werktagen persönlich bei Ihnen.</p>
+          <button type="button" class="btn btn-ghost" data-again>Weitere Anfrage senden</button>
+        </div>
         <form class="form" action="/api/anfrage" method="post" novalidate data-form>
-          <div class="row two">
-            <label class="field"><span>Name <em aria-hidden="true">*</em></span><input name="name" type="text" autocomplete="name" required /></label>
-            <label class="field"><span>Unternehmen <em aria-hidden="true">*</em></span><input name="unternehmen" type="text" autocomplete="organization" required /></label>
+          <div class="summary" role="alert" tabindex="-1" data-summary hidden>
+            <p class="summary-title">Bitte prüfen Sie folgende Angaben:</p>
+            <ul data-summary-list></ul>
           </div>
-          <label class="field"><span>Branche</span>
-            <select name="branche">
+          <div class="row two">
+            <div class="field" data-field>
+              <label for="f-name">Name <em aria-hidden="true">*</em><span class="sr-only">(Pflichtfeld)</span></label>
+              <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="200" aria-describedby="f-name-err" data-msg-missing="Bitte geben Sie Ihren Namen ein." />
+              <p class="error" id="f-name-err" data-error></p>
+            </div>
+            <div class="field" data-field>
+              <label for="f-firma">Unternehmen <em aria-hidden="true">*</em><span class="sr-only">(Pflichtfeld)</span></label>
+              <input id="f-firma" name="unternehmen" type="text" autocomplete="organization" required maxlength="200" aria-describedby="f-firma-err" data-msg-missing="Bitte geben Sie den Namen Ihres Unternehmens ein." />
+              <p class="error" id="f-firma-err" data-error></p>
+            </div>
+          </div>
+          <div class="field" data-field>
+            <label for="f-branche">Branche</label>
+            <select id="f-branche" name="branche">
               <option value="">Bitte wählen</option>
               {branchen.map((b) => <option>{b}</option>)}
             </select>
-          </label>
+          </div>
           <div class="row two">
-            <label class="field"><span>E-Mail <em aria-hidden="true">*</em></span><input name="email" type="email" autocomplete="email" inputmode="email" required /></label>
-            <label class="field"><span>Telefon</span><input name="telefon" type="tel" autocomplete="tel" inputmode="tel" /></label>
+            <div class="field" data-field>
+              <label for="f-email">E-Mail <em aria-hidden="true">*</em><span class="sr-only">(Pflichtfeld)</span></label>
+              <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" required maxlength="200" aria-describedby="f-email-err" data-msg-missing="Bitte geben Sie Ihre E-Mail-Adresse ein." data-msg-invalid="Bitte geben Sie eine gültige E-Mail-Adresse ein, z. B. name@firma.de." />
+              <p class="error" id="f-email-err" data-error></p>
+            </div>
+            <div class="field" data-field>
+              <label for="f-tel">Telefon <span class="opt">(optional)</span></label>
+              <input id="f-tel" name="telefon" type="tel" autocomplete="tel" inputmode="tel" maxlength="40" data-phone aria-describedby="f-tel-err" data-msg-invalid="Bitte geben Sie eine gültige Telefonnummer ein, z. B. +49 30 1234567." />
+              <p class="error" id="f-tel-err" data-error></p>
+            </div>
           </div>
           <fieldset class="field checks">
             <legend>Ich interessiere mich für</legend>
@@ -63,19 +89,25 @@ const vorteile = [
             <label><input type="checkbox" name="interesse" value="Katalog & Preise" data-interest-box="katalog" /> Katalog &amp; Preise</label>
             <label><input type="checkbox" name="interesse" value="Beratung" data-interest-box="beratung" /> Beratung</label>
           </fieldset>
-          <label class="field"><span>Nachricht</span><textarea name="nachricht" rows="4"></textarea></label>
+          <div class="field" data-field>
+            <label for="f-msg">Nachricht <span class="opt">(optional)</span></label>
+            <textarea id="f-msg" name="nachricht" rows="4" maxlength="5000"></textarea>
+          </div>
           <div class="hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
-          <label class="consent">
-            <input type="checkbox" name="datenschutz" required />
-            <span>Ich habe die <a href="/datenschutz">Datenschutzerklärung</a> gelesen und stimme der Verarbeitung meiner Daten zu. <em aria-hidden="true">*</em></span>
-          </label>
+          <div class="field consent-field" data-field>
+            <label class="consent" for="f-ds">
+              <input id="f-ds" data-label="Datenschutz" type="checkbox" name="datenschutz" required aria-describedby="f-ds-err" data-msg-missing="Bitte stimmen Sie der Datenschutzerklärung zu, damit wir Ihre Anfrage bearbeiten können." />
+              <span>Ich habe die <a href="/datenschutz">Datenschutzerklärung</a> gelesen und stimme der Verarbeitung meiner Daten zu. <em aria-hidden="true">*</em></span>
+            </label>
+            <p class="error" id="f-ds-err" data-error></p>
+          </div>
           <div class="submit">
-            <button class="btn btn-primary" type="submit">Anfrage senden</button>
+            <button class="btn btn-primary" type="submit" data-submit><span class="spinner" aria-hidden="true"></span><span data-submit-label>Anfrage senden</span></button>
             <p class="hint">* Pflichtfelder</p>
           </div>
-          <p class="status" role="status" aria-live="polite" data-status hidden></p>
-          <p class="sr-only" data-msg-ok>Danke! Miguel meldet sich innerhalb von {kontakt.antwortzeit} Werktagen persönlich bei Ihnen.</p>
-          <p class="sr-only" data-msg-err>Das hat leider nicht geklappt. Bitte schreiben Sie uns direkt an {kontakt.email}.</p>
+          <div class="status" role="alert" data-status hidden></div>
+          <p class="sr-only" data-msg-err>Das hat leider nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie uns direkt an <a href={`mailto:${kontakt.email}`}>{kontakt.email}</a>.</p>
+          <p class="sr-only" data-msg-offline>Sie scheinen offline zu sein. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.</p>
         </form>
       </div>
     </div>
@@ -84,11 +116,16 @@ const vorteile = [
 
 <script>
   const form = document.querySelector<HTMLFormElement>('[data-form]')!;
+  const summary = form.querySelector<HTMLElement>('[data-summary]')!;
+  const summaryList = form.querySelector<HTMLUListElement>('[data-summary-list]')!;
   const status = form.querySelector<HTMLElement>('[data-status]')!;
-  const ok = form.querySelector('[data-msg-ok]')!.textContent!;
-  const err = form.querySelector('[data-msg-err]')!.textContent!;
+  const success = document.querySelector<HTMLElement>('[data-success]')!;
+  const submitBtn = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+  const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
+  const fields = [...form.querySelectorAll<HTMLInputElement>('input[aria-describedby][data-msg-missing], input[aria-describedby][data-msg-invalid]')];
+  let submitted = false;
 
-  // "Katalog & Preise anfordern" & Co. haken das passende Interesse vor
+  // „Katalog & Preise anfordern“ & Co. haken das passende Interesse vor
   document.querySelectorAll<HTMLAnchorElement>('[data-interest]').forEach((a) =>
     a.addEventListener('click', () => {
       const box = form.querySelector<HTMLInputElement>(`[data-interest-box="${a.dataset.interest}"]`);
@@ -96,36 +133,105 @@ const vorteile = [
     }),
   );
 
-  const show = (msg: string, kind: 'ok' | 'err') => {
+  const labelText = (el: HTMLInputElement) =>
+    el.dataset.label || (form.querySelector(`label[for="${el.id}"]`)?.textContent || el.name).replace('*', '').replace('(Pflichtfeld)', '').trim();
+
+  function messageFor(el: HTMLInputElement): string {
+    if (el.type !== 'checkbox') el.value = el.value.trim();
+    if (el.hasAttribute('data-phone')) {
+      const ok = !el.value || (/^[0-9+()\/\s.-]+$/.test(el.value) && el.value.replace(/\D/g, '').length >= 6);
+      el.setCustomValidity(ok ? '' : 'invalid');
+    }
+    const v = el.validity;
+    if (v.valid) return '';
+    if (v.valueMissing) return el.dataset.msgMissing || 'Bitte füllen Sie dieses Feld aus.';
+    return el.dataset.msgInvalid || 'Bitte prüfen Sie Ihre Eingabe.';
+  }
+
+  function setError(el: HTMLInputElement, msg: string) {
+    const box = document.getElementById(el.getAttribute('aria-describedby')!)!;
+    box.textContent = msg;
+    el.toggleAttribute('aria-invalid', !!msg);
+    if (msg) el.setAttribute('aria-invalid', 'true');
+    el.closest('[data-field]')!.classList.toggle('invalid', !!msg);
+  }
+
+  const validate = (el: HTMLInputElement) => { const m = messageFor(el); setError(el, m); return m; };
+
+  // Erst beim Absenden prüfen, danach bei jeder Änderung live aktualisieren (keine Fehler, bevor man tippt)
+  fields.forEach((el) => {
+    el.addEventListener('blur', () => { if (submitted || el.value) validate(el); });
+    el.addEventListener(el.type === 'checkbox' ? 'change' : 'input', () => {
+      if (submitted || el.getAttribute('aria-invalid')) validate(el);
+      if (submitted) renderSummary();
+    });
+  });
+
+  function renderSummary() {
+    const errors = fields.map((el) => ({ el, msg: messageFor(el) })).filter((x) => x.msg);
+    summaryList.innerHTML = '';
+    errors.forEach(({ el, msg }) => {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = `#${el.id}`;
+      a.textContent = `${labelText(el)}: ${msg}`;
+      a.addEventListener('click', (e) => { e.preventDefault(); el.focus({ preventScroll: true }); el.scrollIntoView({ block: 'center', behavior: 'smooth' }); });
+      li.append(a); summaryList.append(li);
+    });
+    summary.hidden = errors.length === 0;
+    return errors;
+  }
+
+  const setBusy = (busy: boolean) => {
+    submitBtn.disabled = busy;
+    form.setAttribute('aria-busy', String(busy));
+    submitBtn.classList.toggle('is-busy', busy);
+    submitLabel.textContent = busy ? 'Wird gesendet …' : 'Anfrage senden';
+  };
+
+  const showStatus = (tpl: string) => {
+    status.innerHTML = form.querySelector(tpl)!.innerHTML;
     status.hidden = false;
-    status.textContent = msg;
-    status.dataset.kind = kind;
   };
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    form.querySelectorAll('.invalid').forEach((el) => el.classList.remove('invalid'));
-    const invalid = [...form.querySelectorAll<HTMLInputElement>('[required]')].filter((el) => !el.checkValidity());
-    if (invalid.length) {
-      invalid.forEach((el) => el.closest('.field, .consent')?.classList.add('invalid'));
-      invalid[0].focus();
-      show('Bitte füllen Sie die markierten Felder aus.', 'err');
+    if (submitBtn.disabled) return; // kein doppeltes Absenden
+    submitted = true;
+    status.hidden = true;
+    fields.forEach(validate);
+    const errors = renderSummary();
+    if (errors.length) {
+      summary.focus();
+      summary.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return;
     }
-    const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
-    btn.disabled = true;
-    btn.textContent = 'Wird gesendet …';
+    if (!navigator.onLine) { showStatus('[data-msg-offline]'); return; }
+    setBusy(true);
     try {
-      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 15000);
+      const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, signal: ctrl.signal });
+      clearTimeout(t);
       if (!res.ok) throw new Error(String(res.status));
       form.reset();
-      show(ok, 'ok');
+      submitted = false;
+      fields.forEach((el) => setError(el, ''));
+      summary.hidden = true;
+      form.hidden = true;
+      success.hidden = false;
+      success.focus();
     } catch {
-      show(err, 'err');
+      showStatus('[data-msg-err]');
     } finally {
-      btn.disabled = false;
-      btn.textContent = 'Anfrage senden';
+      setBusy(false);
     }
+  });
+
+  success.querySelector('[data-again]')!.addEventListener('click', () => {
+    success.hidden = true;
+    form.hidden = false;
+    form.querySelector<HTMLInputElement>('#f-name')!.focus();
   });
 </script>
 
@@ -149,7 +255,6 @@ const vorteile = [
   .form { display: grid; gap: 18px; }
   .row.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .field { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
-  .field > span, legend { font: 500 15px var(--f-sans); color: var(--title); }
   em { color: var(--karare-mid); font-style: normal; }
   input[type=text], input[type=email], input[type=tel], select, textarea {
     width: 100%; font: 400 16px/1.4 var(--f-text); color: var(--ink);
@@ -160,18 +265,13 @@ const vorteile = [
   textarea { resize: vertical; min-height: 110px; }
   input:focus, select:focus, textarea:focus { outline: none; border-bottom-color: var(--title); box-shadow: 0 2px 0 -0.5px var(--title); }
   .checks { display: flex; flex-wrap: wrap; gap: 10px 24px; }
-  .checks legend { margin-bottom: 8px; padding: 0; }
+  .checks legend { margin-bottom: 8px; padding: 0; font: 500 15px var(--f-sans); color: var(--title); }
   .checks label, .consent { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
   input[type=checkbox] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--karare-mid); flex: none; }
   .consent { font-size: 0.95rem; line-height: 1.5; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .submit { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; padding-top: 8px; }
   .hint { font-size: 0.85rem; color: var(--muted); }
-  .status { font: 500 1.05rem var(--f-sans); padding-top: 4px; }
-  .status[data-kind=ok] { color: #2f6b3a; }
-  .status[data-kind=err] { color: var(--karare-dark); }
-  .invalid input, .invalid select, .invalid textarea { border-bottom-color: var(--karare-dark); }
-  .consent.invalid span { color: var(--karare-dark); }
 
   @media (max-width: 860px) {
     .top { grid-template-columns: 1fr; }
@@ -184,4 +284,33 @@ const vorteile = [
     .benefits ul { grid-template-columns: 1fr; }
     .benefits li:nth-child(even) { border-left: 0; }
   }
+  .field > label { font: 500 15px var(--f-sans); color: var(--title); }
+  .opt { font-weight: 400; color: var(--muted); font-size: 0.9em; }
+  .error { margin: 2px 0 0; font: 500 0.9rem/1.4 var(--f-text); color: #a12a1e; display: flex; gap: 6px; align-items: flex-start; }
+  .error:empty { display: none; }
+  .error::before { content: '!'; flex: none; display: grid; place-items: center; width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; background: #a12a1e; color: #fff; font: 700 11px/1 var(--f-sans); }
+  .invalid input:not([type=checkbox]), .invalid select, .invalid textarea { border-bottom-color: #a12a1e; border-bottom-width: 2px; }
+  .invalid input[type=checkbox] { outline: 2px solid #a12a1e; outline-offset: 2px; }
+  input[aria-invalid="true"]:focus { box-shadow: 0 2px 0 -0.5px #a12a1e; }
+  .consent-field { gap: 4px; }
+
+  .summary { border-left: 3px solid #a12a1e; background: rgb(161 42 30 / 0.06); padding: 16px 20px; border-radius: 4px; }
+  .summary:focus { outline: 3px solid var(--accent-soft); outline-offset: 3px; }
+  .summary-title { font: 600 1rem var(--f-sans); color: #a12a1e; margin-bottom: 8px; }
+  .summary ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+  .summary a { color: #a12a1e; text-underline-offset: 3px; }
+
+  .status { padding: 14px 18px; border-radius: 4px; background: rgb(161 42 30 / 0.06); border-left: 3px solid #a12a1e; color: var(--ink); }
+  .status a { color: inherit; }
+
+  .spinner { display: none; width: 16px; height: 16px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite; }
+  .is-busy .spinner { display: inline-block; }
+  .btn[disabled] { opacity: 0.7; cursor: progress; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+
+  .success { display: grid; gap: 14px; justify-items: center; text-align: center; padding: clamp(32px, 6vh, 56px) 24px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .success:focus { outline: none; }
+  .success .success-title { font-size: clamp(2rem, 4vw, 2.8rem); line-height: 1.1; color: var(--karare-dark); }
+  .success p { font-size: 1.1rem; max-width: 40ch; }
 </style>

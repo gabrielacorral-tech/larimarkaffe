@@ -2,13 +2,18 @@
 import { Image } from 'astro:assets';
 import Icon from './Icon.astro';
 import miguel from '../assets/img/miguel-halb.webp';
+import montanas from '../assets/svg/montanas.svg?raw';
+const mont = montanas.replace(/<\?xml[^>]*>/, '').replace(/ width="[^"]*"| height="[^"]*"| color="[^"]*"/g, '').replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
 import { kontakt } from '../data/site';
 const tel = kontakt.telefon.replace(/[^\d+]/g, '');
 ---
 <section id="kontakt" class="kontakt grain" aria-labelledby="kontakt-title">
   <div class="wrap grid">
-    <div class="portrait" data-reveal>
+    <div class="portrait-wrap">
+      <div class="mountains" aria-hidden="true" set:html={mont} />
+      <div class="portrait" data-reveal>
       <Image src={miguel} alt="Miguel Martínez, Gründer von LARIMAR" widths={[380, 760]} sizes="(max-width: 860px) 80vw, 420px" />
+      </div>
     </div>
     <div class="text">
       <h2 id="kontakt-title" data-reveal>Lassen Sie uns einen Kaffee trinken.</h2>
@@ -33,7 +38,16 @@ const tel = kontakt.telefon.replace(/[^\d+]/g, '');
 <style>
   .kontakt { padding-block: clamp(96px, 14vh, 160px) clamp(64px, 10vh, 110px); background: linear-gradient(180deg, var(--paper) 0%, #f6e6de 100%); }
   .grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); align-items: center; }
-  .portrait { max-width: 440px; justify-self: center; -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, #000 78%, transparent 100%); }
+  .portrait-wrap { position: relative; justify-self: center; width: 100%; max-width: 520px; display: grid; place-items: center; isolation: isolate; }
+  .mountains {
+    position: absolute; inset: -8% -18% 4%; z-index: -1; color: var(--accent-soft); opacity: 0.6;
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 52%, #000 40%, transparent 100%);
+    mask-image: radial-gradient(ellipse 50% 50% at 50% 52%, #000 40%, transparent 100%);
+  }
+  .mountains :global(svg) { width: 100%; height: 100%; display: block; }
+  .mountains :global(path) { stroke-width: 0.9; }
+  .mountains :global(.occ) { fill: transparent; }
+  .portrait { position: relative; width: 100%; max-width: 440px; justify-self: center; -webkit-mask-image: linear-gradient(180deg, #000 78%, transparent 100%); mask-image: linear-gradient(180deg, #000 78%, transparent 100%); }
   .portrait :global(img) { width: 100%; height: auto; }
   .text { display: grid; gap: 26px; }
   h2 { color: var(--cafe); }
@@ -52,5 +66,5 @@ const tel = kontakt.telefon.replace(/[^\d+]/g, '');
   :global(html.motion) .cafecito { clip-path: inset(-10% 108% -20% -8%); }
   .tag { font: 600 0.8rem var(--f-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--title); }
 
-  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .portrait { max-width: 300px; } }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .portrait-wrap { max-width: 340px; } .portrait { max-width: 300px; } }
 </style>

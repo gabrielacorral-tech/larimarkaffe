@@ -1,0 +1,43 @@
+---
+// Minimalistischer Scroll-Hinweis: unten mittig, blendet beim Scrollen aus,
+// erscheint nach kurzer Pause wieder, verschwindet am Seitenende und über dem Formular.
+---
+<div class="cue" aria-hidden="true" data-cue>
+  <span class="cue-label">Scroll</span>
+  <span class="cue-line"><span class="cue-dot"></span></span>
+</div>
+
+<script>
+  const cue = document.querySelector<HTMLElement>('[data-cue]')!;
+  let t = 0;
+  const atEnd = () => innerHeight + scrollY >= document.documentElement.scrollHeight - innerHeight * 0.6;
+  const inForm = () => {
+    const f = document.querySelector('#anfrage');
+    if (!f) return false;
+    const r = f.getBoundingClientRect();
+    return r.top < innerHeight * 0.9 && r.bottom > innerHeight * 0.1;
+  };
+  const show = () => cue.classList.toggle('is-visible', !atEnd() && !inForm());
+  addEventListener('scroll', () => {
+    cue.classList.remove('is-visible');
+    clearTimeout(t);
+    t = window.setTimeout(show, 1400);
+  }, { passive: true });
+  addEventListener('load', () => setTimeout(show, 1800));
+</script>
+
+<style>
+  .cue {
+    position: fixed; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 40;
+    display: grid; justify-items: center; gap: 8px; transform: translate(-50%, 8px);
+    opacity: 0; transition: opacity 0.5s, transform 0.5s; pointer-events: none;
+    color: var(--title);
+  }
+  .cue.is-visible { opacity: 0.75; transform: translate(-50%, 0); }
+  .cue-label { font: 600 10px/1 var(--f-sans); letter-spacing: 0.28em; text-transform: uppercase; padding-left: 0.28em; }
+  .cue-line { position: relative; width: 1px; height: 34px; background: currentColor; opacity: 0.35; overflow: visible; }
+  .cue-dot { position: absolute; left: -2px; top: 0; width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: cue 1.8s cubic-bezier(.6, 0, .4, 1) infinite; }
+  @keyframes cue { 0% { transform: translateY(0); opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { transform: translateY(30px); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .cue-dot { animation: none; top: 50%; } }
+  @media (max-width: 860px) { .cue { left: auto; right: 14px; transform: translateY(8px); } .cue.is-visible { transform: none; } .cue-label { writing-mode: vertical-rl; padding: 0 0 0.28em; } }
+</style>
