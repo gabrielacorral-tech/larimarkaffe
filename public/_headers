@@ -1,0 +1,10 @@
+# Vorschau auf pages.dev nicht indexieren (für die echte Domain gilt das nicht)
+https://larimar-web.pages.dev/*
+  X-Robots-Tag: noindex
+https://:hash.larimar-web.pages.dev/*
+  X-Robots-Tag: noindex
+
+/seq/*
+  Cache-Control: public, max-age=31536000, immutable
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
