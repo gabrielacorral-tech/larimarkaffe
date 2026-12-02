@@ -8,7 +8,7 @@ import { impressum, kontakt } from '../data/site';
 
     <section>
       <h2>1. Verantwortlicher</h2>
-      <p>{impressum.firma}, Inh. {impressum.inhaber}, {impressum.adresse}<br />E-Mail: <a href={`mailto:${kontakt.email}`}>{kontakt.email}</a> · Telefon: {kontakt.telefon}</p>
+      <p>{impressum.firma}, Inh. {impressum.inhaber}, {impressum.adresse.join(', ')}<br />E-Mail: <a href={`mailto:${kontakt.email}`}>{kontakt.email}</a> · Telefon: {kontakt.telefon}</p>
     </section>
 
     <section>

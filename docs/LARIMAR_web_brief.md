@@ -263,13 +263,13 @@ Logo · `Impressum` (`/impressum`) · `Datenschutz` (`/datenschutz`) · © 2026 
 
 ## 9. Pendiente del cliente
 
-- [ ] Tabi: ¿proceso Honey o anaeróbico? Tiene que coincidir con la etiqueta, que dice Honey.
-- [ ] E-mail y teléfono / WhatsApp de contacto
-- [ ] Degustación: ¿gratis? ¿en el local del cliente?
+- [x] Tabi: Honey
+- [x] E-mail miguel@larimarkaffee.com · Tel./WhatsApp 0176 23852541
+- [x] Degustación: Miguel visita el local del cliente (¿gratis? sin confirmar)
 - [ ] Tiempo de respuesta: ¿2 días laborables?
-- [ ] Formatos B2B (¿1 kg?) y zona de entrega (¿Berlín o toda Alemania?)
-- [ ] Datos legales para el Impressum
-- [ ] ¿Se nombra a más miembros de la familia en la escena 3?
+- [x] Formatos B2B: 1 kg, 5 kg, 10 kg · Entrega en toda Alemania
+- [~] Impressum: dirección del etiqueta (c/o POSTFLEX, Greven); Steuernummer solicitada, aún no asignada
+- [x] Familia: solo «Familienunternehmen», sin nombres
 - [ ] ¿Inglés para la feria o en la fase 2?
 
 ---

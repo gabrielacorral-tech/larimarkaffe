@@ -1,19 +1,19 @@
 // Inhalte & Stammdaten. Werte in {{…}} fehlen noch vom Kunden (siehe docs/LARIMAR_web_brief.md §9).
 
 export const kontakt = {
-  email: '{{E-Mail}}',
-  telefon: '{{Telefon}}',
-  whatsapp: '{{Telefon}}',
+  email: 'miguel@larimarkaffee.com',
+  telefon: '+49 176 2385 2541',
   instagram: 'https://instagram.com/larimarkaffee',
   tiktok: 'https://tiktok.com/@larimarkaffee',
   antwortzeit: 'zwei', // {{zwei}} – noch zu bestätigen
 };
 
 export const impressum = {
-  firma: '{{Razón social}}',
+  firma: 'LARIMAR',
   inhaber: 'Miguel Antonio Martinez Mejia',
-  adresse: '{{Dirección legal}}',
-  steuer: '{{USt-IdNr. oder Steuernummer}}',
+  // Anschrift wie auf dem Etikett
+  adresse: ['c/o POSTFLEX PFX-125-593', 'Emsdettener Straße 10', '48268 Greven'],
+  steuer: 'Die Steuernummer ist beantragt und wird nach Erteilung hier ergänzt.',
 };
 
 export type Kaffee = {
