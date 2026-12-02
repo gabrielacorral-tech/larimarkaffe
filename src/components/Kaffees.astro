@@ -8,14 +8,14 @@ const etikett = (id: string) => etiketten[`../assets/img/etikett-${id}.webp`].de
 <section id="kaffees" class="kaffees" aria-labelledby="kaffees-title">
   <div class="intro-scene scene" data-scene="familie">
     <div class="stage">
-      <div class="photo" data-zoom>
-        <Image src={familia} alt="Die drei LARIMAR-Kaffees Tabi, Castillo Karare und Caturra nebeneinander auf Holztellern vor Marmor" widths={[760, 1448]} sizes="100vw" loading="lazy" />
-      </div>
-      <div class="fade" aria-hidden="true"></div>
       <div class="head wrap">
         <h2 id="kaffees-title">Unsere Kaffees</h2>
         <p class="lead">Drei Kaffees, drei Charaktere. Alle als ganze Bohne oder gemahlen erhältlich.</p>
       </div>
+      <div class="photo" data-zoom>
+        <Image src={familia} alt="Die drei LARIMAR-Kaffees Tabi, Castillo Karare und Caturra nebeneinander auf Holztellern vor Marmor" widths={[760, 1448]} sizes="100vw" loading="lazy" />
+      </div>
+      <div class="fade" aria-hidden="true"></div>
     </div>
   </div>
 
@@ -63,17 +63,13 @@ const etikett = (id: string) => etiketten[`../assets/img/etikett-${id}.webp`].de
 
 <style>
   .kaffees { padding-bottom: clamp(80px, 12vh, 140px); }
-  .stage { position: relative; min-height: 100svh; overflow: hidden; background: #efe6da; }
-  .photo { position: absolute; inset: 0; }
-  .photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 62%; }
-  .fade { position: absolute; inset: auto 0 0; height: 30%; background: linear-gradient(0deg, var(--paper), rgb(247 243 238 / 0)); }
-  .head { position: relative; z-index: 2; min-height: 100svh; display: grid; align-content: start; gap: 14px; padding-top: calc(var(--nav-h) + 4vh); }
+  .stage { position: relative; display: grid; gap: clamp(24px, 4vh, 40px); padding-top: calc(var(--nav-h) + clamp(48px, 10vh, 112px)); }
+  .head { display: grid; gap: 14px; }
   .head h2 { color: var(--cafe); }
-  .head .lead { max-width: 32ch; color: var(--ink); }
-  .head::before { content: ''; position: absolute; inset: 0 -100vw auto; height: 46%; z-index: -1; background: linear-gradient(180deg, rgb(247 243 238 / 0.9), rgb(247 243 238 / 0)); }
-
-  :global(html.motion) .kaffees .intro-scene { height: 170vh; }
-  :global(html.motion) .kaffees .intro-scene .stage { position: sticky; top: 0; height: 100svh; }
+  .head .lead { max-width: 40ch; color: var(--ink); }
+  .photo { position: relative; height: min(76svh, 58vw); overflow: hidden; }
+  .photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; transform-origin: 50% 60%; }
+  .fade { position: absolute; inset: auto 0 0; height: 28%; background: linear-gradient(0deg, var(--paper), rgb(247 243 238 / 0)); pointer-events: none; }
 
   .cards { list-style: none; margin: clamp(-80px, -8vh, -40px) 0 0; padding: 0; position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 32px); }
   .card { --c-dark: var(--karare-dark); --c-mid: var(--karare-mid); --c-light: var(--karare-light); border-radius: 22px; overflow: hidden; background: linear-gradient(180deg, var(--c-light) 0%, color-mix(in srgb, var(--c-light) 45%, var(--paper)) 70%, var(--paper) 100%); color: var(--ink); }
@@ -82,7 +78,7 @@ const etikett = (id: string) => etiketten[`../assets/img/etikett-${id}.webp`].de
 
   .visual { position: relative; padding: 32px 28px 8px; perspective: 900px; display: grid; place-items: center; }
   .label-tilt { width: min(78%, 300px); transform-style: preserve-3d; will-change: transform; }
-  .label { width: 100%; height: auto; border-radius: 10px; box-shadow: 0 1px 0 rgb(0 0 0 / 0.04); }
+  .label { width: 100%; height: auto; border-radius: 10px; outline: 1px solid color-mix(in srgb, var(--c-dark) 22%, transparent); outline-offset: -1px; }
 
   .flavor-toggle {
     position: absolute; right: 16px; top: 16px; z-index: 2;
@@ -116,12 +112,7 @@ const etikett = (id: string) => etiketten[`../assets/img/etikett-${id}.webp`].de
   .cards-cta { display: flex; justify-content: center; margin-top: clamp(32px, 6vh, 56px); }
 
   @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-    .stage { min-height: 0; }
-    .photo { position: relative; inset: auto; aspect-ratio: 4 / 3; margin-top: calc(var(--nav-h) + 120px); }
-    .head { position: absolute; inset: 0 0 auto; min-height: 0; }
-    .head::before { display: none; }
-    :global(html.motion) .kaffees .intro-scene { height: auto; }
-    :global(html.motion) .kaffees .intro-scene .stage { position: relative; height: auto; }
+    .photo { height: auto; aspect-ratio: 4 / 3; }
     .cards { margin-top: 24px; }
   }
   @media (max-width: 860px) {

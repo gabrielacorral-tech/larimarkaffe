@@ -157,7 +157,7 @@ function reveals() {
   const write = document.querySelector('[data-write]');
   if (write) {
     gsap.to(write, {
-      clipPath: 'inset(-10% 0% -20% 0)', duration: 2.2, ease: 'power2.inOut',
+      clipPath: 'inset(-10% -8% -20% -8%)', duration: 2.2, ease: 'power2.inOut',
       scrollTrigger: { trigger: write, start: 'top 85%' },
     });
   }
