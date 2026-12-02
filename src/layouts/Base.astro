@@ -25,7 +25,7 @@ const og = new URL('/og.jpg', Astro.site);
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
-    <meta name="theme-color" content="#F7F3EE" />
+    <meta name="theme-color" content="#F4ECE2" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="de_DE" />
@@ -56,7 +56,7 @@ const og = new URL('/og.jpg', Astro.site);
 <style>
   .skip {
     position: absolute; left: 12px; top: -60px; z-index: 100;
-    background: var(--larimar-dark); color: #fff; padding: 10px 16px; border-radius: 8px;
+    background: var(--title); color: #fff; padding: 10px 16px; border-radius: 8px;
     font: 500 15px var(--f-sans); text-decoration: none;
   }
   .skip:focus { top: 12px; }

@@ -41,7 +41,7 @@ const tel = kontakt.telefon.replace(/[^\d+]/g, '');
   blockquote p { font: 400 clamp(1.2rem, 1.8vw, 1.45rem)/1.5 var(--f-serif); color: var(--ink); }
   blockquote footer { margin-top: 14px; font: 500 15px var(--f-sans); color: var(--muted); }
   .channels { list-style: none; margin: 0; padding: 0; }
-  .channels li { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); font: 500 1.05rem var(--f-sans); color: var(--larimar-dark); flex-wrap: wrap; }
+  .channels li { display: flex; align-items: center; gap: 14px; padding: 13px 0; border-top: 1px solid var(--line); font: 500 1.05rem var(--f-sans); color: var(--title); flex-wrap: wrap; }
   .channels :global(.icon) { color: var(--karare-mid); }
   .channels a { text-decoration: none; }
   .channels a:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -50,7 +50,7 @@ const tel = kontakt.telefon.replace(/[^\d+]/g, '');
   .closing { text-align: center; margin-top: clamp(80px, 14vh, 160px); display: grid; gap: 14px; justify-items: center; }
   .cafecito { font-size: clamp(3rem, 9vw, 7.5rem); line-height: 1; color: var(--karare-dark); }
   :global(html.motion) .cafecito { clip-path: inset(-10% 108% -20% -8%); }
-  .tag { font: 600 0.8rem var(--f-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--larimar-dark); }
+  .tag { font: 600 0.8rem var(--f-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--title); }
 
   @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } .portrait { max-width: 300px; } }
 </style>

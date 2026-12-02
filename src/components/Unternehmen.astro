@@ -134,7 +134,7 @@ const vorteile = [
   .top { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 6vw, 96px); align-items: end; padding-bottom: clamp(48px, 8vh, 80px); }
   .text { display: grid; gap: 20px; }
   .sektoren { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0; }
-  .sektoren li { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); font: 500 1.02rem var(--f-sans); color: var(--larimar-dark); }
+  .sektoren li { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); font: 500 1.02rem var(--f-sans); color: var(--title); }
   .sektoren :global(.icon) { color: var(--karare-mid); flex: none; }
 
   .bottom { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); padding-top: clamp(48px, 8vh, 80px); }
@@ -147,16 +147,16 @@ const vorteile = [
   .form { display: grid; gap: 18px; }
   .row.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .field { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
-  .field > span, legend { font: 500 15px var(--f-sans); color: var(--larimar-dark); }
+  .field > span, legend { font: 500 15px var(--f-sans); color: var(--title); }
   em { color: var(--karare-mid); font-style: normal; }
   input[type=text], input[type=email], input[type=tel], select, textarea {
     width: 100%; font: 400 16px/1.4 var(--f-text); color: var(--ink);
     background: transparent; border: 0; border-bottom: 1.5px solid rgb(56 33 26 / 0.3); border-radius: 0;
     padding: 12px 2px; transition: border-color 0.2s;
   }
-  select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--larimar-dark) 50%), linear-gradient(135deg, var(--larimar-dark) 50%, transparent 50%); background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 28px; }
+  select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--title) 50%), linear-gradient(135deg, var(--title) 50%, transparent 50%); background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 28px; }
   textarea { resize: vertical; min-height: 110px; }
-  input:focus, select:focus, textarea:focus { outline: none; border-bottom-color: var(--larimar-dark); box-shadow: 0 2px 0 -0.5px var(--larimar-dark); }
+  input:focus, select:focus, textarea:focus { outline: none; border-bottom-color: var(--title); box-shadow: 0 2px 0 -0.5px var(--title); }
   .checks { display: flex; flex-wrap: wrap; gap: 10px 24px; }
   .checks legend { margin-bottom: 8px; padding: 0; }
   .checks label, .consent { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }

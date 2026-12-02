@@ -1,129 +1,81 @@
 ---
 import { Image } from 'astro:assets';
 import { kaffees } from '../data/site';
-import familia from '../assets/img/familia.webp';
-const etiketten = import.meta.glob<{ default: ImageMetadata }>('../assets/img/etikett-*.webp', { eager: true });
-const etikett = (id: string) => etiketten[`../assets/img/etikett-${id}.webp`].default;
+const bolsas = import.meta.glob<{ default: ImageMetadata }>('../assets/img/bolsa-*.webp', { eager: true });
+const bolsa = (id: string) => bolsas[`../assets/img/bolsa-${id}.webp`].default;
+const dots = (n: number) => Array.from({ length: 5 }, (_, i) => (i < n ? '●' : '○')).join('');
 ---
 <section id="kaffees" class="kaffees" aria-labelledby="kaffees-title">
-  <div class="intro-scene scene" data-scene="familie">
-    <div class="stage">
-      <div class="head wrap">
-        <h2 id="kaffees-title">Unsere Kaffees</h2>
-        <p class="lead">Drei Kaffees, drei Charaktere. Alle als ganze Bohne oder gemahlen erhältlich, für Unternehmen auch in 1, 5 und 10 kg.</p>
-      </div>
-      <div class="photo" data-zoom>
-        <Image src={familia} alt="Die drei LARIMAR-Kaffees Tabi, Castillo Karare und Caturra nebeneinander auf Holztellern vor Marmor" widths={[760, 1448]} sizes="100vw" loading="lazy" />
-      </div>
-      <div class="fade" aria-hidden="true"></div>
-    </div>
+  <div class="wrap head">
+    <p class="eyebrow" data-reveal>Drei Kaffees</p>
+    <h2 id="kaffees-title" data-reveal>Unsere Kaffees</h2>
+    <p class="lead" data-reveal>Drei Kaffees, drei Charaktere. Alle als ganze Bohne oder gemahlen erhältlich, für Unternehmen auch in 1, 5 und 10&nbsp;kg.</p>
   </div>
 
-  <div class="wrap">
-    <ul class="cards" role="list" data-cards>
-      {kaffees.map((k) => (
-        <li class={`card card-${k.id} grain`} data-card>
-          <div class="visual">
-            <div class="label-tilt" data-tilt>
-              <Image src={etikett(k.etikett)} alt={`Etikett ${k.name}`} widths={[310, 620]} sizes="(max-width: 860px) 72vw, 300px" class="label" />
-            </div>
-            <button class="flavor-toggle" type="button" aria-expanded="false" aria-controls={`flavor-${k.id}`}>
-              Geschmacksprofil
-            </button>
-            <div class="flavor" id={`flavor-${k.id}`} role="region" aria-label={`Geschmacksprofil ${k.name}`}>
-              <p class="flavor-title">In der Tasse</p>
-              <ul role="list">{k.geschmack.map((g) => <li>{g}</li>)}</ul>
-              <p class="roast" aria-label={`Röstung: ${k.roestung.label}, ${k.roestung.stufe} von 5`}>
-                <span aria-hidden="true">{Array.from({ length: 5 }, (_, i) => (i < k.roestung.stufe ? '●' : '○')).join('')}</span>
-                Röstung: {k.roestung.label}
-              </p>
-            </div>
-          </div>
-          <div class="body">
-            <h3>{k.name}</h3>
-            <p class="claim">{k.claim}</p>
-            <dl>
-              <div><dt>Herkunft</dt><dd>{k.herkunft}</dd></div>
-              <div><dt>Produzent</dt><dd>{k.produzent}</dd></div>
-              <div><dt>Varietät · Aufbereitung</dt><dd>{k.varietaet}</dd></div>
-              <div><dt>Geschmack</dt><dd>{k.geschmack.join(', ')}</dd></div>
-              <div><dt>Röstung</dt><dd><span class="dots" aria-hidden="true">{Array.from({ length: 5 }, (_, i) => (i < k.roestung.stufe ? '●' : '○')).join('')}</span> {k.roestung.label}</dd></div>
-              <div><dt>Ideal für</dt><dd>{k.idealFuer}</dd></div>
-              <div><dt>Packung</dt><dd>{k.packung}</dd></div>
-            </dl>
-          </div>
-        </li>
-      ))}
-    </ul>
-    <div class="cards-cta">
-      <a class="btn btn-primary" href="#anfrage" data-interest="katalog">Katalog &amp; Preise anfordern</a>
-    </div>
+  {kaffees.map((k) => (
+    <article class={`coffee coffee-${k.id}`} aria-labelledby={`k-${k.id}`} data-coffee>
+      <div class="wrap">
+        <div class="bag" data-bag>
+          <Image src={bolsa(k.etikett)} alt={`Kaffeetüte ${k.name} von LARIMAR`} widths={[360, 720]} sizes="(max-width: 760px) 70vw, 360px" />
+        </div>
+        <div class="info">
+          <h3 id={`k-${k.id}`} data-reveal>{k.name}</h3>
+          <p class="claim" data-reveal>{k.claim}</p>
+          <ul class="notes" role="list" aria-label="Geschmack" data-reveal>
+            {k.geschmack.map((g) => <li>{g}</li>)}
+          </ul>
+          <dl class="facts" data-reveal>
+            <div><dt>Herkunft</dt><dd>{k.herkunft}</dd></div>
+            <div><dt>Produzent</dt><dd>{k.produzent}</dd></div>
+            <div><dt>Varietät · Aufbereitung</dt><dd>{k.varietaet}</dd></div>
+            <div><dt>Röstung</dt><dd><span class="dots" aria-hidden="true">{dots(k.roestung.stufe)}</span> {k.roestung.label}<span class="sr-only">, {k.roestung.stufe} von 5</span></dd></div>
+            <div><dt>Ideal für</dt><dd>{k.idealFuer}</dd></div>
+            <div><dt>Packung</dt><dd>{k.packung} · für Unternehmen 1, 5, 10 kg</dd></div>
+          </dl>
+        </div>
+      </div>
+    </article>
+  ))}
+
+  <div class="wrap cta">
+    <a class="btn btn-primary" href="#anfrage" data-interest="katalog">Katalog &amp; Preise anfordern</a>
   </div>
 </section>
 
 <style>
-  .kaffees { padding-bottom: clamp(80px, 12vh, 140px); }
-  .stage { position: relative; display: grid; gap: clamp(24px, 4vh, 40px); padding-top: calc(var(--nav-h) + clamp(48px, 10vh, 112px)); }
-  .head { display: grid; gap: 14px; }
-  .head h2 { color: var(--cafe); }
-  .head .lead { max-width: 40ch; color: var(--ink); }
-  .photo { position: relative; height: min(76svh, 58vw); overflow: hidden; }
-  .photo :global(img) { width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; transform-origin: 50% 60%; }
-  .fade { position: absolute; inset: auto 0 0; height: 28%; background: linear-gradient(0deg, var(--paper), rgb(247 243 238 / 0)); pointer-events: none; }
+  .kaffees { padding-top: clamp(96px, 14vh, 160px); }
+  .head { display: grid; gap: 14px; justify-items: center; text-align: center; padding-bottom: clamp(24px, 5vh, 48px); }
+  .head .lead { max-width: 44ch; }
 
-  .cards { list-style: none; margin: clamp(-80px, -8vh, -40px) 0 0; padding: 0; position: relative; z-index: 3; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2.4vw, 32px); }
-  .card { --c-dark: var(--karare-dark); --c-mid: var(--karare-mid); --c-light: var(--karare-light); border-radius: 22px; overflow: hidden; background: linear-gradient(180deg, var(--c-light) 0%, color-mix(in srgb, var(--c-light) 45%, var(--paper)) 70%, var(--paper) 100%); color: var(--ink); }
-  .card-tabi { --c-dark: var(--tabi-dark); --c-mid: var(--tabi-mid); --c-light: var(--tabi-light); }
-  .card-caturra { --c-dark: var(--caturra-dark); --c-mid: var(--caturra-mid); --c-light: var(--caturra-light); }
-
-  .visual { position: relative; padding: 32px 28px 8px; perspective: 900px; display: grid; place-items: center; }
-  .label-tilt { width: min(78%, 300px); transform-style: preserve-3d; will-change: transform; }
-  .label { width: 100%; height: auto; border-radius: 10px; outline: 1px solid color-mix(in srgb, var(--c-dark) 22%, transparent); outline-offset: -1px; }
-
-  .flavor-toggle {
-    position: absolute; right: 16px; top: 16px; z-index: 2;
-    font: 600 12px/1 var(--f-sans); letter-spacing: 0.14em; text-transform: uppercase;
-    color: var(--c-dark); background: rgb(255 255 255 / 0.7); border: 1px solid color-mix(in srgb, var(--c-dark) 30%, transparent);
-    border-radius: 999px; padding: 10px 14px; cursor: pointer; min-height: 36px;
+  .coffee {
+    --c-dark: var(--karare-dark); --c-light: var(--karare-light);
+    padding-block: clamp(48px, 8vh, 88px) clamp(56px, 9vh, 96px);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c-light) 70%, var(--paper)) 0%, var(--paper) 74%);
   }
-  .flavor {
-    position: absolute; inset: 16px; z-index: 1; border-radius: 16px;
-    display: grid; align-content: center; justify-items: center; gap: 14px; text-align: center; padding: 24px;
-    background: color-mix(in srgb, var(--c-light) 88%, transparent); backdrop-filter: blur(6px);
-    color: var(--c-dark); opacity: 0; visibility: hidden; transform: scale(0.98); transition: opacity 0.35s, transform 0.35s, visibility 0.35s;
+  .coffee-tabi { --c-dark: var(--tabi-dark); --c-light: var(--tabi-light); }
+  .coffee-caturra { --c-dark: var(--caturra-dark); --c-light: var(--caturra-light); }
+
+  .bag { width: min(360px, 70vw); margin: 0 auto clamp(24px, 4vh, 36px); will-change: transform; }
+  .bag :global(img) { width: 100%; height: auto; filter: drop-shadow(0 28px 26px rgb(56 33 26 / 0.2)); }
+
+  .info { max-width: 820px; margin: 0 auto; display: grid; gap: 14px; justify-items: center; text-align: center; }
+  h3 { font-size: clamp(2rem, 4.4vw, 3rem); color: var(--c-dark); }
+  .claim { font-size: clamp(1.05rem, 1.5vw, 1.2rem); max-width: 52ch; }
+  .notes { list-style: none; margin: 4px 0 10px; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+  .notes li { font: 400 1.05rem/1.2 var(--f-serif); color: var(--c-dark); padding: 6px 14px; border: 1px solid color-mix(in srgb, var(--c-dark) 32%, transparent); border-radius: 999px; }
+  .facts { width: 100%; margin: 6px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); text-align: left; border-top: 1px solid color-mix(in srgb, var(--c-dark) 22%, transparent); }
+  .facts div { padding: 14px 18px 14px 0; border-bottom: 1px solid color-mix(in srgb, var(--c-dark) 14%, transparent); }
+  dt { font: 600 11px/1.5 var(--f-sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-dark); margin-bottom: 4px; }
+  dd { margin: 0; font-size: 0.97rem; line-height: 1.5; }
+  .dots { color: var(--c-dark); letter-spacing: 0.12em; }
+
+  .cta { display: flex; justify-content: center; padding-block: 8px clamp(80px, 12vh, 140px); }
+
+  @media (max-width: 760px) {
+    .facts { grid-template-columns: 1fr 1fr; }
   }
-  .flavor-title { font: 600 12px var(--f-sans); letter-spacing: 0.2em; text-transform: uppercase; }
-  .flavor ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-  .flavor li { font: 400 clamp(1.3rem, 2vw, 1.6rem)/1.25 var(--f-serif); }
-  .roast { font: 500 14px var(--f-sans); }
-  .roast span { letter-spacing: 0.15em; margin-right: 6px; }
-  .card:hover .flavor, .card.is-open .flavor, .flavor:focus-within { opacity: 1; visibility: visible; transform: none; }
-  @media (hover: hover) { .flavor-toggle { opacity: 0.85; } }
-
-  .body { padding: 18px 28px 30px; display: grid; gap: 14px; }
-  h3 { color: var(--c-dark); font-size: 1.6rem; }
-  .claim { font-size: 1.02rem; color: var(--ink); }
-  dl { margin: 6px 0 0; display: grid; }
-  dl div { display: grid; grid-template-columns: 9.5em 1fr; gap: 12px; padding: 9px 0; border-top: 1px solid color-mix(in srgb, var(--c-dark) 18%, transparent); }
-  dt { font: 600 11px/1.6 var(--f-sans); letter-spacing: 0.12em; text-transform: uppercase; color: var(--c-dark); padding-top: 2px; }
-  dd { margin: 0; font-size: 0.95rem; line-height: 1.5; }
-  .dots { color: var(--c-dark); letter-spacing: 0.1em; }
-
-  .cards-cta { display: flex; justify-content: center; margin-top: clamp(32px, 6vh, 56px); }
-
-  @media (max-width: 760px), (max-aspect-ratio: 4/5) {
-    .photo { height: auto; aspect-ratio: 4 / 3; }
-    .cards { margin-top: 24px; }
-  }
-  @media (max-width: 860px) {
-    .cards {
-      grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%;
-      overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
-      margin-inline: calc(var(--gutter) * -1); padding: 0 var(--gutter) 12px; scroll-padding-inline: var(--gutter);
-      scrollbar-width: none;
-    }
-    .cards::-webkit-scrollbar { display: none; }
-    .card { scroll-snap-align: start; }
-    dl div { grid-template-columns: 1fr; gap: 2px; }
+  @media (max-width: 340px) {
+    .facts { grid-template-columns: 1fr; }
+    .facts div { padding-right: 0; }
   }
 </style>

@@ -125,25 +125,13 @@ function herkunft() {
   });
 }
 
-function familie() {
-  const s = document.querySelector('[data-scene="familie"]');
-  if (!s) return;
-  gsap.fromTo(s.querySelector('[data-zoom] img'), { scale: 1.02 }, {
-    scale: 1.14, ease: 'none',
-    scrollTrigger: { trigger: s, start: 'top bottom', end: 'bottom top', scrub: true },
-  });
-  gsap.from(s.querySelectorAll('.head > *'), {
-    autoAlpha: 0, y: 30, stagger: 0.12, duration: 0.9, ease: 'power3.out',
-    scrollTrigger: { trigger: s, start: 'top 70%' },
-  });
-}
-
-function karten() {
-  document.querySelectorAll<HTMLElement>('[data-card]').forEach((card) => {
-    const tilt = card.querySelector('[data-tilt]');
-    gsap.fromTo(tilt, { rotateY: -14, rotateZ: -2 }, {
-      rotateY: 14, rotateZ: 2, ease: 'none',
-      scrollTrigger: { trigger: card, start: 'top bottom', end: 'bottom top', scrub: true },
+function kaffees() {
+  // jede Tüte schwebt beim Scrollen leicht und dreht sich ein wenig
+  document.querySelectorAll<HTMLElement>('[data-coffee]').forEach((c, i) => {
+    const bag = c.querySelector('[data-bag]');
+    gsap.fromTo(bag, { y: 60, rotate: i % 2 ? 3 : -3, autoAlpha: 0.4 }, {
+      y: -20, rotate: i % 2 ? -1.5 : 1.5, autoAlpha: 1, ease: 'none',
+      scrollTrigger: { trigger: c, start: 'top 95%', end: 'center 40%', scrub: 0.6 },
     });
   });
 }
@@ -186,20 +174,9 @@ export function initMotion() {
   geschichte();
   wurzeln();
   herkunft();
-  familie();
-  karten();
+  kaffees();
   reveals();
   addEventListener('load', () => ScrollTrigger.refresh());
 }
 
-// Karten: Geschmacksprofil per Tippen (Touch) bzw. Button
-export function initCards() {
-  document.querySelectorAll<HTMLElement>('[data-card]').forEach((card) => {
-    const btn = card.querySelector<HTMLButtonElement>('.flavor-toggle')!;
-    btn.addEventListener('click', () => {
-      const open = !card.classList.contains('is-open');
-      card.classList.toggle('is-open', open);
-      btn.setAttribute('aria-expanded', String(open));
-    });
-  });
-}
+
