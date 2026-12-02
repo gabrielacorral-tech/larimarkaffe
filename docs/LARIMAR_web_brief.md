@@ -283,7 +283,8 @@ LARIMAR Wellness (Vital, Calma) · Kaffeekultur (blog educativo) · tienda onlin
 ## 11. Decisiones tomadas (2 dic 2026)
 
 - **Tratamiento:** «Sie», pero con tono amigable y cercano (la guía de marca usa «du»; en la web B2B se mantiene «Sie»).
-- **Hero:** la bolsa Castillo Karare girando (clip Higgsfield) sustituye al vídeo de vapor.
+- **Hero:** la bolsa Castillo Karare girando (clip Higgsfield) sustituye al vídeo de vapor; al seguir el scroll, la bolsa se abre y los granos se convierten en un chorro de **café de filtro** (no espresso ni leche: la marca es Filterkaffee).
+- **Escena 3 (opción c):** transición piedra larimar → mar Caribe → montañas (clip Higgsfield). El chorro ya no va aquí.
 - **Logo:** color café `#38211A` o el oscuro de cada café (token `--cafe`).
 - **Tabi:** proceso Honey (confirmado por la etiqueta).
 - **Clips:** Seedance 2.0 std, 720p, 8 s, sin audio; 16:9 y 9:16.
