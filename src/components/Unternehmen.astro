@@ -137,13 +137,15 @@ const vorteile = [
   .sektoren li { display: flex; align-items: center; gap: 14px; padding: 16px 0; border-top: 1px solid var(--line); font: 500 1.02rem var(--f-sans); color: var(--title); }
   .sektoren :global(.icon) { color: var(--karare-mid); flex: none; }
 
-  .bottom { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 6vw, 96px); padding-top: clamp(48px, 8vh, 80px); }
-  .benefits h3, .anfrage h3 { color: var(--cafe); margin-bottom: 20px; }
-  .benefits ul { list-style: none; margin: 0; padding: 0; }
-  .benefits li { position: relative; padding: 14px 0 14px 32px; border-top: 1px solid var(--line); }
-  .benefits li::before { content: ''; position: absolute; left: 4px; top: 1.45em; width: 12px; height: 6px; border-left: 1.5px solid var(--karare-mid); border-bottom: 1.5px solid var(--karare-mid); transform: rotate(-45deg); }
+  .bottom { display: grid; justify-items: center; gap: clamp(64px, 10vh, 112px); padding-top: clamp(56px, 9vh, 96px); }
+  .benefits { width: 100%; display: grid; justify-items: center; }
+  .benefits h3, .anfrage h3 { color: var(--cafe); text-align: center; font-size: clamp(1.6rem, 3vw, 2.3rem); margin-bottom: clamp(24px, 4vh, 40px); }
+  .benefits ul { list-style: none; margin: 0; padding: 0; width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); }
+  .benefits li { position: relative; display: grid; justify-items: center; align-content: start; gap: 14px; text-align: center; padding: clamp(24px, 4vh, 36px) clamp(16px, 2.5vw, 36px); border-bottom: 1px solid var(--line); font-size: 1.05rem; line-height: 1.5; }
+  .benefits li:not(:nth-child(3n + 1)) { border-left: 1px solid var(--line); }
+  .benefits li::before { content: ''; width: 14px; height: 7px; margin-top: 4px; border-left: 1.5px solid var(--karare-mid); border-bottom: 1.5px solid var(--karare-mid); transform: rotate(-45deg); }
 
-  .anfrage { scroll-margin-top: calc(var(--nav-h) + 16px); }
+  .anfrage { scroll-margin-top: calc(var(--nav-h) + 16px);  width: 100%; max-width: 760px; }
   .form { display: grid; gap: 18px; }
   .row.two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .field { display: grid; gap: 6px; border: 0; margin: 0; padding: 0; min-width: 0; }
@@ -163,7 +165,7 @@ const vorteile = [
   input[type=checkbox] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--karare-mid); flex: none; }
   .consent { font-size: 0.95rem; line-height: 1.5; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
-  .submit { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .submit { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; padding-top: 8px; }
   .hint { font-size: 0.85rem; color: var(--muted); }
   .status { font: 500 1.05rem var(--f-sans); padding-top: 4px; }
   .status[data-kind=ok] { color: #2f6b3a; }
@@ -172,7 +174,14 @@ const vorteile = [
   .consent.invalid span { color: var(--karare-dark); }
 
   @media (max-width: 860px) {
-    .top, .bottom { grid-template-columns: 1fr; }
+    .top { grid-template-columns: 1fr; }
+    .benefits ul { grid-template-columns: 1fr 1fr; }
+    .benefits li:not(:nth-child(3n + 1)) { border-left: 0; }
+    .benefits li:nth-child(even) { border-left: 1px solid var(--line); }
     .row.two { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 520px) {
+    .benefits ul { grid-template-columns: 1fr; }
+    .benefits li:nth-child(even) { border-left: 0; }
   }
 </style>

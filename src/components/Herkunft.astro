@@ -1,7 +1,9 @@
 ---
 import mapa from '../assets/svg/mapa.svg?raw';
 import rama from '../assets/svg/rama.svg?raw';
-const ramaInner = rama.replace(/<\?xml[^>]*>/, '').replaceAll('<path ', '<path pathLength="1" ');
+// Rama wie auf dem Etikett: Blätter mit Hintergrundfarbe gefüllt, nur die Konturen in Farbe
+const ramaSvg = rama.replace(/<\?xml[^>]*>/, '').replace(/ width="[^"]*"| height="[^"]*"/g, '').replace(/ color="[^"]*"/, '');
+const ramaGrow = ramaSvg.replace(/<path (?![^>]*class="occ")/g, '<path pathLength="1" ');
 ---
 <section id="herkunft" class="herkunft grain" data-scene="herkunft" aria-labelledby="herkunft-title">
   <div class="wrap grid">
@@ -11,7 +13,11 @@ const ramaInner = rama.replace(/<\?xml[^>]*>/, '').replaceAll('<path ', '<path p
       <p class="lead" data-reveal>Wir kennen die Menschen hinter jedem Kaffee: Julián Cote auf der Finca Karare in Santander und Familie Bautista auf der Finca El Rincón in Huila. Ihr Kaffee wächst auf 1.650 bis 1.950 Metern Höhe. In Berlin rösten wir ihn frisch, damit Sie in jeder Tasse schmecken, woher er kommt.</p>
     </div>
     <div class="map" set:html={mapa} />
-    <div class="rama" aria-hidden="true" set:html={ramaInner} />
+  </div>
+  <div class="deco" aria-hidden="true">
+    <div class="rama rama-main" set:html={ramaGrow} />
+    <div class="rama rama-top" set:html={ramaSvg} />
+    <div class="rama rama-bottom" set:html={ramaSvg} />
   </div>
   <div class="wrap">
     <ul class="facts" role="list">
@@ -23,11 +29,12 @@ const ramaInner = rama.replace(/<\?xml[^>]*>/, '').replaceAll('<path ', '<path p
 </section>
 
 <style>
-  .herkunft { padding-block: clamp(96px, 14vh, 160px) clamp(64px, 10vh, 120px); background: linear-gradient(180deg, #f3ece4 0%, var(--surface) 140%); overflow: hidden; }
-  .grid { position: relative; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: clamp(24px, 4vw, 64px); align-items: center; }
+  .herkunft { --herkunft-bg: #ede3d6; position: relative; padding-block: clamp(96px, 14vh, 160px) clamp(96px, 14vh, 150px); background: var(--herkunft-bg); overflow: hidden; }
+  .herkunft > .wrap { position: relative; z-index: 1; }
+  .grid { position: relative; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 6fr); padding-right: clamp(0px, 12vw, 200px); gap: clamp(24px, 4vw, 64px); align-items: center; }
   .text { display: grid; gap: 20px; position: relative; z-index: 1; }
-  .map :global(svg) { width: 100%; height: auto; overflow: visible; }
-  .map :global(.land path) { fill: #e6ddd2; }
+    .map :global(svg) { width: 100%; height: auto; overflow: visible; }
+  .map :global(.land path) { fill: #e0d3c2; }
   .map :global(.land-hi) { fill: var(--surface); stroke: var(--accent-soft); stroke-width: 0.8; }
   .map :global(.route) { fill: none; stroke: var(--karare-mid); stroke-width: 2.2; stroke-linecap: round; }
   .map :global(.pin-dot) { fill: var(--karare-mid); }
@@ -37,10 +44,16 @@ const ramaInner = rama.replace(/<\?xml[^>]*>/, '').replaceAll('<path ', '<path p
   .map :global(.pin-sub) { font: 400 13px var(--f-text); fill: var(--cafe); }
   @keyframes pulse { 0% { transform: scale(0.6); opacity: 0.35; } 100% { transform: scale(2.2); opacity: 0; } }
 
-  .rama { position: absolute; right: -6%; bottom: -18%; width: clamp(180px, 26vw, 340px); color: var(--karare-mid); opacity: 0.9; pointer-events: none; transform: rotate(-18deg); }
-  .rama :global(svg) { width: 100%; height: auto; }
-  .rama :global(path) { stroke-width: 1.4; }
-  .rama :global(.occ) { fill: transparent; }
+  .deco { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
+  .rama { position: absolute; color: var(--accent-soft); }
+  .rama :global(svg) { width: 100%; height: auto; display: block; overflow: visible; }
+  .rama :global(path) { stroke-width: 1.3; }
+  .rama :global(.occ) { fill: var(--herkunft-bg); }
+  /* Hauptzweig wächst vom rechten Rand herein */
+  .rama-main { right: -11%; top: 44%; width: clamp(240px, 26vw, 400px); transform: scaleX(-1) rotate(-34deg); }
+  /* zusätzliche Blätter oben rechts und unten links, angeschnitten */
+  .rama-top { right: 22%; top: -110px; width: clamp(150px, 15vw, 230px); transform: rotate(160deg); opacity: 0.85; }
+  .rama-bottom { left: -70px; bottom: -120px; width: clamp(170px, 17vw, 260px); transform: rotate(24deg); opacity: 0.85; }
 
   .facts { list-style: none; margin: clamp(48px, 8vh, 88px) 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); }
   .facts li { display: grid; gap: 6px; padding: 24px clamp(12px, 3vw, 40px); border-left: 1px solid var(--line); }
@@ -50,7 +63,9 @@ const ramaInner = rama.replace(/<\?xml[^>]*>/, '').replaceAll('<path ', '<path p
 
   @media (max-width: 860px) {
     .grid { grid-template-columns: 1fr; }
-    .rama { right: -20%; bottom: auto; top: -8%; width: 180px; opacity: 0.5; }
+    .rama-main { display: none; }
+    .rama-top { right: 4%; top: -80px; width: 140px; }
+    .rama-bottom { left: -60px; bottom: -90px; width: 170px; }
     .facts { grid-template-columns: 1fr; }
     .map :global(.pin-name) { font-size: 34px; }
     .map :global(.pin-sub) { display: none; }

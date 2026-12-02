@@ -9,8 +9,7 @@ import Unternehmen from '../components/Unternehmen.astro';
 import Kontakt from '../components/Kontakt.astro';
 ---
 <Base>
-  <link slot="head" rel="preload" as="image" href="/seq/orbit-m/0001.webp" media="(max-width: 760px), (max-aspect-ratio: 4/5)" />
-  <link slot="head" rel="preload" as="image" href="/seq/orbit-d/0001.webp" media="(min-width: 761px) and (min-aspect-ratio: 4/5)" />
+  <link slot="head" rel="preload" as="image" href="/seq/orbit-m/0001.webp" fetchpriority="high" />
   <Hero />
   <Geschichte />
   <Wurzeln />

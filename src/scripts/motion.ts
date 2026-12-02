@@ -108,7 +108,7 @@ function herkunft() {
   routes.forEach((r) => { const len = r.getTotalLength(); gsap.set(r, { strokeDasharray: len, strokeDashoffset: len }); });
   const pins = s.querySelectorAll('.pin');
   const berlin = s.querySelector('.pin-berlin');
-  const ramaPaths = s.querySelectorAll<SVGPathElement>('.rama path');
+  const ramaPaths = s.querySelectorAll<SVGPathElement>('.rama-main path:not(.occ)');
   gsap.set(ramaPaths, { strokeDasharray: 1, strokeDashoffset: 1 });
   gsap.set(pins, { autoAlpha: 0, scale: 0.6, transformOrigin: 'center', transformBox: 'fill-box' });
 
@@ -169,7 +169,6 @@ export function initMotion() {
     }),
   );
 
-  logoDraw();
   hero();
   geschichte();
   wurzeln();

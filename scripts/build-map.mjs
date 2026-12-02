@@ -38,7 +38,11 @@ const route = (a, b) => {
 };
 const S = pt(places.santander), Hh = pt(places.huila), B = pt(places.berlin);
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" class="mapa" role="img" aria-label="Karte: Kaffee aus Santander und Huila in Kolumbien reist nach Berlin">
-<g class="land">${others.map((f) => `<path d="${path(f)}"/>`).join('')}</g>
+<defs>
+  <radialGradient id="landFade" cx="50%" cy="46%" r="56%"><stop offset="35%" stop-color="#fff"/><stop offset="96%" stop-color="#000"/></radialGradient>
+  <mask id="landMask" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="url(#landFade)"/></mask>
+</defs>
+<g class="land" mask="url(#landMask)">${others.map((f) => `<path d="${path(f)}"/>`).join('')}</g>
 <path class="land-hi colombia" d="${path(colombia)}"/>
 <path class="land-hi germany" d="${path(germany)}"/>
 <path class="route route-1" d="${route(places.santander, places.berlin)}"/>
