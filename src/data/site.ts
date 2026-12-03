@@ -8,6 +8,10 @@ export const kontakt = {
   antwortzeit: 'zwei', // {{zwei}} – noch zu bestätigen
 };
 
+// Cloudflare Turnstile (Spamschutz im Anfrageformular). Der Sitekey ist öffentlich;
+// der geheime Schlüssel liegt nur im Worker als Secret TURNSTILE_SECRET.
+export const turnstileSiteKey = '';
+
 export const impressum = {
   firma: 'LARIMAR',
   inhaber: 'Miguel Antonio Martinez Mejia',

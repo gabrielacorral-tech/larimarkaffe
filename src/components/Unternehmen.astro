@@ -1,6 +1,6 @@
 ---
 import Icon from './Icon.astro';
-import { branchen, kontakt } from '../data/site';
+import { branchen, kontakt, turnstileSiteKey } from '../data/site';
 const sektoren = [
   { icon: 'buero', label: 'Büros' },
   { icon: 'praxis', label: 'Arztpraxen' },
@@ -111,12 +111,14 @@ const vorteile = [
             </label>
             <p class="error" id="f-ds-err" data-error></p>
           </div>
+          {turnstileSiteKey && <div class="turnstile" data-turnstile data-sitekey={turnstileSiteKey}></div>}
           <div class="submit">
             <button class="btn btn-primary" type="submit" data-submit><span class="spinner" aria-hidden="true"></span><span data-submit-label>Anfrage senden</span></button>
             <p class="hint">* Pflichtfelder</p>
           </div>
           <div class="status" role="alert" data-status hidden></div>
           <p class="sr-only" data-msg-err>Das hat leider nicht geklappt. Bitte versuchen Sie es noch einmal oder schreiben Sie uns direkt an <a href={`mailto:${kontakt.email}`}>{kontakt.email}</a>.</p>
+          <p class="sr-only" data-msg-bot>Die Sicherheitsprüfung ist noch nicht abgeschlossen. Bitte warten Sie einen Moment oder bestätigen Sie das Kästchen über dem Button und senden Sie erneut.</p>
           <p class="sr-only" data-msg-offline>Sie scheinen offline zu sein. Bitte prüfen Sie Ihre Internetverbindung und versuchen Sie es erneut.</p>
         </form>
       </div>
@@ -134,6 +136,38 @@ const vorteile = [
   const submitLabel = form.querySelector<HTMLElement>('[data-submit-label]')!;
   const fields = [...form.querySelectorAll<HTMLInputElement>('input[aria-describedby][data-msg-missing], input[aria-describedby][data-msg-invalid]')];
   let submitted = false;
+
+  // Cloudflare Turnstile: Skript erst laden, wenn das Formular in die Nähe kommt
+  type Turnstile = {
+    render: (el: HTMLElement, opts: Record<string, unknown>) => string;
+    getResponse: (id: string) => string | undefined;
+    reset: (id: string) => void;
+  };
+  const tsBox = form.querySelector<HTMLElement>('[data-turnstile]');
+  let tsId: string | null = null;
+  let tsLoading = false;
+  const ts = () => (window as unknown as { turnstile?: Turnstile }).turnstile;
+  function loadTurnstile() {
+    if (!tsBox || tsLoading) return;
+    tsLoading = true;
+    const cb = '__larimarTurnstile';
+    (window as unknown as Record<string, () => void>)[cb] = () => {
+      tsId = ts()!.render(tsBox, { sitekey: tsBox.dataset.sitekey, action: 'anfrage', language: 'de', theme: 'light', size: 'flexible' });
+    };
+    const s = document.createElement('script');
+    s.src = `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=${cb}`;
+    s.async = true;
+    s.defer = true;
+    document.head.append(s);
+  }
+  if (tsBox) {
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) { io.disconnect(); loadTurnstile(); }
+    }, { rootMargin: '800px 0px' });
+    io.observe(form);
+    form.addEventListener('focusin', loadTurnstile, { once: true });
+  }
+  const resetTurnstile = () => { if (tsId !== null) ts()?.reset(tsId); };
 
   // „Katalog & Preise anfordern“ & Co. haken das passende Interesse vor
   document.querySelectorAll<HTMLAnchorElement>('[data-interest]').forEach((a) =>
@@ -217,6 +251,11 @@ const vorteile = [
       return;
     }
     if (!navigator.onLine) { showStatus('[data-msg-offline]'); return; }
+    if (tsBox && (tsId === null || !ts()?.getResponse(tsId))) {
+      loadTurnstile();
+      showStatus('[data-msg-bot]');
+      return;
+    }
     setBusy(true);
     try {
       const ctrl = new AbortController();
@@ -235,6 +274,7 @@ const vorteile = [
     } catch {
       showStatus('[data-msg-err]');
     } finally {
+      resetTurnstile(); // Token ist nur einmal gültig
       setBusy(false);
     }
   });
@@ -288,6 +328,7 @@ const vorteile = [
   .consent { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
   input[type=checkbox] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--karare-mid); flex: none; }
   .consent { font-size: 0.95rem; line-height: 1.5; }
+  .turnstile { min-height: 65px; }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .submit { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; padding-top: 8px; }
   .hint { font-size: 0.85rem; color: var(--muted); }

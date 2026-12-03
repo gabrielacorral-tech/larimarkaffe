@@ -5,10 +5,39 @@
 //   MAIL_TO    – Empfänger (Miguels E-Mail; muss in Email Routing als Destination address verifiziert sein)
 //   MAIL_FROM  – Absender auf larimarkaffee.com, z. B. "anfrage@larimarkaffee.com"
 //   MAIL_NAME  – optional, Anzeigename des Absenders (Standard: "LARIMAR Website")
+//   TURNSTILE_SECRET    – Secret des Turnstile-Widgets (Spamschutz)
+//   TURNSTILE_HOSTNAMES – optional, erlaubte Hostnamen, kommagetrennt
+//                         (Standard: larimarkaffee.com,www.larimarkaffee.com)
 
 const clean = (v, max = 2000) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+
+const DEFAULT_HOSTNAMES = 'larimarkaffee.com,www.larimarkaffee.com';
+
+// Cloudflare Turnstile serverseitig prüfen. Schlägt im Zweifel fehl (fail closed).
+async function turnstileOk(token, request, env) {
+  const hostnames = new Set((env.TURNSTILE_HOSTNAMES || DEFAULT_HOSTNAMES).split(',').map((h) => h.trim()).filter(Boolean));
+  if (!env.TURNSTILE_SECRET || typeof token !== 'string' || !token || token.length > 2048 || hostnames.size === 0) return false;
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      signal: AbortSignal.timeout(10_000),
+      body: new URLSearchParams({
+        secret: env.TURNSTILE_SECRET,
+        response: token,
+        remoteip: request.headers.get('CF-Connecting-IP') || '',
+      }),
+    });
+    if (!r.ok) throw new Error(`siteverify ${r.status}`);
+    const result = await r.json();
+    return result.success === true && result.action === 'anfrage' && hostnames.has(result.hostname);
+  } catch (err) {
+    console.error('turnstile_failed', err && err.message);
+    return false;
+  }
+}
 
 async function anfrage(request, env) {
   let form;
@@ -16,6 +45,10 @@ async function anfrage(request, env) {
 
   // Honeypot: Bots füllen das versteckte Feld aus → so tun, als ob alles okay wäre
   if (clean(form.get('website'))) return json({ ok: true });
+
+  if (!(await turnstileOk(form.get('cf-turnstile-response'), request, env))) {
+    return json({ ok: false, error: 'forbidden' }, 403);
+  }
 
   const data = {
     name: clean(form.get('name'), 200),
