@@ -10,7 +10,7 @@ export const kontakt = {
 
 // Cloudflare Turnstile (Spamschutz im Anfrageformular). Der Sitekey ist öffentlich;
 // der geheime Schlüssel liegt nur im Worker als Secret TURNSTILE_SECRET.
-export const turnstileSiteKey = '';
+export const turnstileSiteKey = '0x4AAAAAAGeXX7CElSBxjfyi';
 
 export const impressum = {
   firma: 'LARIMAR',
