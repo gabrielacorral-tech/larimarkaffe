@@ -1,5 +1,5 @@
 /* Gemeinsame Styles für Impressum und Datenschutz */
-.legal { max-width: 760px; padding-block: calc(var(--nav-h) + 64px) 96px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
+.legal { padding-block: calc(var(--nav-h) + 64px) 96px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
 .legal h1 { color: var(--cafe); font-size: clamp(2rem, 8vw, 4.5rem); overflow-wrap: break-word; hyphens: auto; }
 .legal p { overflow-wrap: break-word; }
 .legal h2 { font-size: 1.25rem; margin-bottom: 10px; color: var(--title); }

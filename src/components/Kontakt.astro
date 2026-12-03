@@ -5,7 +5,6 @@ import miguel from '../assets/img/miguel-halb.webp';
 import montanas from '../assets/svg/montanas.svg?raw';
 const mont = montanas.replace(/<\?xml[^>]*>/, '').replace(/ width="[^"]*"| height="[^"]*"| color="[^"]*"/g, '').replace('<svg ', '<svg preserveAspectRatio="xMidYMid slice" ');
 import { kontakt } from '../data/site';
-const tel = kontakt.telefon.replace(/[^\d+]/g, '');
 ---
 <section id="kontakt" class="kontakt grain" aria-labelledby="kontakt-title">
   <div class="wrap grid">
@@ -18,12 +17,11 @@ const tel = kontakt.telefon.replace(/[^\d+]/g, '');
     <div class="text">
       <h2 id="kontakt-title" data-reveal>Lassen Sie uns einen Kaffee trinken.</h2>
       <blockquote data-reveal>
-        <p>Seit über zwölf Jahren arbeite ich im Vertrieb und im Kundenservice. Ich weiß, wie wichtig ein verlässlicher Partner ist. Für Details, Preise und Mengen bin ich persönlich für Sie da. Schreiben Sie mir oder rufen Sie an.</p>
+        <p>Seit über zwölf Jahren arbeite ich im Vertrieb und im Kundenservice. Ich weiß, wie wichtig ein verlässlicher Partner ist. Für Details, Preise und Mengen bin ich persönlich für Sie da. Schreiben Sie mir einfach über das Anfrageformular.</p>
         <footer>— Miguel Martínez, Gründer von LARIMAR</footer>
       </blockquote>
+      <a class="btn btn-primary cta" href="#anfrage" data-reveal>Verkostung anfragen</a>
       <ul class="channels" role="list" data-reveal>
-        <li><Icon name="mail" size={22} /><a href={`mailto:${kontakt.email}`}>{kontakt.email}</a></li>
-        <li><Icon name="phone" size={22} /><a href={`tel:${tel}`}>{kontakt.telefon}</a><span class="sep">·</span><a href={`https://wa.me/${tel.replace('+', '')}`} target="_blank" rel="noopener">WhatsApp</a></li>
         <li><Icon name="instagram" size={22} /><a href={kontakt.instagram} target="_blank" rel="noopener">@larimarkaffee</a></li>
         <li><Icon name="tiktok" size={22} /><a href={kontakt.tiktok} target="_blank" rel="noopener">@larimarkaffee</a></li>
       </ul>
@@ -59,7 +57,7 @@ const tel = kontakt.telefon.replace(/[^\d+]/g, '');
   .channels :global(.icon) { color: var(--karare-mid); }
   .channels a { text-decoration: none; }
   .channels a:hover { text-decoration: underline; text-underline-offset: 4px; }
-  .sep { color: var(--muted); }
+  .cta { justify-self: start; }
 
   .closing { text-align: center; margin-top: clamp(80px, 14vh, 160px); display: grid; gap: 14px; justify-items: center; }
   .cafecito { font-size: clamp(3rem, 9vw, 7.5rem); line-height: 1; color: var(--karare-dark); }

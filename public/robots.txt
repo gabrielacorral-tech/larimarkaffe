@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /api/
+
+Sitemap: https://larimarkaffee.com/sitemap.xml
+# Für KI-Assistenten: https://larimarkaffee.com/llms.txt

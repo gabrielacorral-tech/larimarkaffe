@@ -51,7 +51,6 @@ const vorteile = [
             <li><span>2</span>Er ruft Sie an oder schreibt Ihnen</li>
             <li><span>3</span>Gemeinsam vereinbaren Sie die Verkostung</li>
           </ol>
-          <p class="success-alt">Eilig? Rufen Sie direkt an: <a href={`tel:${kontakt.telefon.replace(/[^\d+]/g, '')}`}>{kontakt.telefon}</a></p>
           <button type="button" class="btn btn-ghost" data-again>Weitere Anfrage senden</button>
         </div>
         <form class="form" action="/api/anfrage" method="post" novalidate data-form>
@@ -309,12 +308,13 @@ const vorteile = [
   em { color: var(--karare-mid); font-style: normal; }
   input[type=text], input[type=email], input[type=tel], select, textarea {
     width: 100%; font: 400 16px/1.4 var(--f-text); color: var(--ink);
-    background: transparent; border: 0; border-bottom: 1.5px solid rgb(56 33 26 / 0.3); border-radius: 0;
-    padding: 12px 2px; transition: border-color 0.2s;
+    background: var(--field-bg); border: 1.5px solid var(--field-border); border-radius: var(--radius-field);
+    padding: 12px 14px; min-height: 48px; transition: border-color 0.2s, box-shadow 0.2s;
   }
   select { -webkit-appearance: none; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--title) 50%), linear-gradient(135deg, var(--title) 50%, transparent 50%); background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 28px; }
   textarea { resize: vertical; min-height: 110px; }
-  input:focus, select:focus, textarea:focus { outline: none; border-bottom-color: var(--title); box-shadow: 0 2px 0 -0.5px var(--title); }
+  input:hover, select:hover, textarea:hover { border-color: var(--title); }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--title); box-shadow: 0 0 0 3px rgb(160 122 92 / 0.35); }
   .chips { display: grid; gap: 10px; }
   .chips legend { margin-bottom: 10px; padding: 0; font: 500 15px var(--f-sans); color: var(--title); }
   .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -352,7 +352,7 @@ const vorteile = [
   .error { margin: 2px 0 0; font: 500 0.9rem/1.4 var(--f-text); color: #a12a1e; display: flex; gap: 6px; align-items: flex-start; }
   .error:empty { display: none; }
   .error::before { content: '!'; flex: none; display: grid; place-items: center; width: 16px; height: 16px; margin-top: 2px; border-radius: 50%; background: #a12a1e; color: #fff; font: 700 11px/1 var(--f-sans); }
-  .invalid input:not([type=checkbox]), .invalid select, .invalid textarea { border-bottom-color: #a12a1e; border-bottom-width: 2px; }
+  .invalid input:not([type=checkbox]), .invalid select, .invalid textarea { border-color: var(--error); border-width: 2px; }
   .invalid input[type=checkbox] { outline: 2px solid #a12a1e; outline-offset: 2px; }
   input[aria-invalid="true"]:focus { box-shadow: 0 2px 0 -0.5px #a12a1e; }
   .consent-field { gap: 4px; }

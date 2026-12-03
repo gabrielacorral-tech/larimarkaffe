@@ -67,3 +67,12 @@ Lokal testen: `npm run build && npx wrangler dev` (Mails werden nur simuliert).
 ## Noch offen (vom Kunden)
 
 E-Mail, Telefon/WhatsApp, Antwortzeit, Impressum-Daten (Firma, Adresse, USt-IdNr.), Hosting/Mail-Anbieter in der Datenschutzerklärung bestätigen, rechtliche Prüfung.
+
+## Admin-Statistik (`/admin`)
+
+Passwortgeschützte Seite mit Besucherzahlen aus Cloudflare (ohne Tracking-Skript, ohne Cookies).
+Im Worker unter **Settings → Variables and secrets** anlegen:
+
+- `ADMIN_PASSWORD` (Secret) – Passwort für den Login (Benutzername beliebig). Ohne diese Variable ist `/admin` ausgeschaltet (404).
+- `CF_API_TOKEN` (Secret) – API-Token mit dem Recht **Zone → Analytics → Read** für larimarkaffee.com.
+- `CF_ZONE_ID` (Text) – Zone-ID von larimarkaffee.com (Übersichtsseite der Domain, rechte Spalte).

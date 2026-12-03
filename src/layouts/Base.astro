@@ -3,6 +3,7 @@ import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Footer from '../components/Footer.astro';
 import ScrollCue from '../components/ScrollCue.astro';
+import { impressum, kontakt } from '../data/site';
 
 interface Props {
   title?: string;
@@ -10,12 +11,32 @@ interface Props {
   noindex?: boolean;
 }
 const {
-  title = 'LARIMAR · Spezialitätenkaffee aus Kolumbien, geröstet in Berlin',
+  title = 'Spezialitätenkaffee aus Kolumbien für Unternehmen | LARIMAR',
   description = 'Familienunternehmen aus Berlin: Spezialitätenkaffee aus Kolumbien für Büros, Praxen, Hotels und Gastronomie. Verkostung und Katalog auf Anfrage.',
   noindex = false,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const og = new URL('/og.jpg', Astro.site);
+const site = new URL('/', Astro.site).href;
+
+// Datenstruktur für Suchmaschinen (schema.org): Website + Unternehmen, über @id verknüpft
+const schema = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Organization',
+      '@id': `${site}#organization`,
+      name: 'LARIMAR',
+      url: site,
+      logo: new URL('/icon-512.png', Astro.site).href,
+      email: kontakt.email,
+      founder: { '@type': 'Person', name: impressum.inhaber },
+      address: { '@type': 'PostalAddress', streetAddress: `${impressum.adresse[0]}, ${impressum.adresse[1]}`, postalCode: '48268', addressLocality: 'Greven', addressCountry: 'DE' },
+      sameAs: [kontakt.instagram, kontakt.tiktok],
+    },
+    { '@type': 'WebSite', '@id': `${site}#website`, url: site, name: 'LARIMAR', inLanguage: 'de-DE', publisher: { '@id': `${site}#organization` } },
+  ],
+};
 ---
 <!doctype html>
 <html lang="de">
@@ -28,6 +49,9 @@ const og = new URL('/og.jpg', Astro.site);
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#F4ECE2" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="de_DE" />
     <meta property="og:site_name" content="LARIMAR" />
@@ -37,7 +61,9 @@ const og = new URL('/og.jpg', Astro.site);
     <meta property="og:image" content={og} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="LARIMAR – Spezialitätenkaffee aus Kolumbien" />
     <meta name="twitter:card" content="summary_large_image" />
+    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}
     <script is:inline>
       // Bewegung nur, wenn JS läuft und der Nutzer keine reduzierte Bewegung wünscht
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('motion');

@@ -29,6 +29,10 @@
   --cta: #38211a;
   --cta-hover: #5b3626;
   --cta-text: #f7f3ee;
+  --field-bg: #fbf7f1; /* Hintergrund von Formularfeldern */
+  --field-border: rgb(56 33 26 / 0.32);
+  --error: #a12a1e;
+  --radius-field: 10px;
 
   --f-sans: 'Instrument Sans', system-ui, sans-serif;
   --f-text: 'Figtree', system-ui, sans-serif;

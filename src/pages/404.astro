@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/legal.css';
+---
+<Base title="Seite nicht gefunden | LARIMAR" description="Diese Seite gibt es nicht (mehr). Hier geht es zurück zu unseren Kaffees aus Kolumbien und zur Anfrage für Ihr Unternehmen." noindex>
+  <article class="legal wrap notfound">
+    <p class="code" aria-hidden="true">404</p>
+    <h1>Diese Seite gibt es nicht.</h1>
+    <p>Vielleicht hat sich die Adresse geändert, oder es hat sich ein Tippfehler eingeschlichen. Hier finden Sie weiter:</p>
+    <div class="actions">
+      <a class="btn btn-primary" href="/#anfrage">Verkostung anfragen</a>
+      <a class="btn btn-ghost" href="/#kaffees">Unsere Kaffees ansehen</a>
+    </div>
+    <p><a href="/">Zur Startseite</a></p>
+  </article>
+</Base>
+
+<style>
+  .notfound { gap: 20px; }
+  .code { font: 400 clamp(4rem, 14vw, 9rem)/1 var(--f-serif); color: var(--karare-dark); }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+</style>

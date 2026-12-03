@@ -1,0 +1,20 @@
+# LARIMAR
+
+> LARIMAR ist ein Familienunternehmen aus Berlin, gegründet von Miguel Martínez. Wir liefern Spezialitätenkaffee aus Kolumbien an Unternehmen in Deutschland: Büros, Arztpraxen, Hotels, Restaurants, Cafés und Einzelhandel. Verkostung vor Ort und Katalog mit Preisen auf Anfrage.
+
+Sprache der Website: Deutsch. Kontakt: über das Anfrageformular auf larimarkaffee.com oder per E-Mail an miguel@larimarkaffee.com.
+
+## Seiten
+
+- [Startseite](https://larimarkaffee.com/): Geschichte, Herkunft, die drei Kaffees und das Angebot für Unternehmen
+- [Unsere Kaffees](https://larimarkaffee.com/#kaffees): Herkunft, Produzenten, Geschmack und Röstung jeder Sorte
+- [LARIMAR für Ihr Unternehmen](https://larimarkaffee.com/#unternehmen): Angebot für Büros, Praxen, Hotels und Gastronomie
+- [Verkostung oder Katalog anfragen](https://larimarkaffee.com/#anfrage): Formular für Anfragen von Unternehmen
+- [Impressum](https://larimarkaffee.com/impressum)
+- [Datenschutz](https://larimarkaffee.com/datenschutz)
+
+## Kaffees
+
+- Castillo Karare: Piedecuesta, Santander (Finca Karare, 1.950 m), Produzent Julián Cote. Gewaschen, mittlere Röstung. Dunkle Schokolade, Panela, Haselnuss. Für Espresso und Filter. 500 g.
+- Tabi: Pitalito, Huila (Finca El Rincón, 1.650 m), Familie Bautista. Honey-Aufbereitung, helle Röstung. Reife Beeren, rote Früchte, Aprikose. Für Filter. 250 g.
+- Caturra: Pitalito, Huila (Finca El Rincón, 1.650 m), Familie Bautista. Gewaschen, helle Röstung. Karamell, Panela, Mandarine. Für Filter. 250 g.

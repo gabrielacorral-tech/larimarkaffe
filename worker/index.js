@@ -90,9 +90,102 @@ async function anfrage(request, env) {
   return json({ ok: true });
 }
 
+// ---------- Admin: Statistiken aus Cloudflare (ohne Tracking-Skript, ohne Cookies) ----------
+// Variablen: ADMIN_PASSWORD (Secret), CF_API_TOKEN (Secret, Recht „Zone → Analytics → Read“),
+//            CF_ZONE_ID (Zone-ID von larimarkaffee.com, steht auf der Übersichtsseite der Domain)
+
+const noindex = { 'X-Robots-Tag': 'noindex, nofollow', 'Cache-Control': 'no-store' };
+
+async function sha256(text) {
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+}
+
+async function adminAuthorized(request, env) {
+  const header = request.headers.get('Authorization') || '';
+  if (!header.startsWith('Basic ')) return false;
+  let password = '';
+  try { password = atob(header.slice(6)).split(':').slice(1).join(':'); } catch { return false; }
+  const [a, b] = await Promise.all([sha256(password), sha256(env.ADMIN_PASSWORD)]);
+  return crypto.subtle.timingSafeEqual(a, b);
+}
+
+const STATS_QUERY = `query ($zone: String!, $from: Date!, $to: Date!) {
+  viewer { zones(filter: { zoneTag: $zone }) {
+    httpRequests1dGroups(limit: 100, filter: { date_geq: $from, date_leq: $to }, orderBy: [date_ASC]) {
+      dimensions { date }
+      sum { requests pageViews threats countryMap { clientCountryName requests } }
+      uniq { uniques }
+    }
+  } }
+}`;
+
+async function adminStats(url, env) {
+  if (!env.CF_API_TOKEN || !env.CF_ZONE_ID) return json({ ok: false, error: 'not_configured' }, 500);
+  const days = Math.min(Math.max(parseInt(url.searchParams.get('days') || '7', 10) || 7, 1), 30);
+  const to = new Date();
+  const from = new Date(to.getTime() - (days - 1) * 86400000);
+  const iso = (d) => d.toISOString().slice(0, 10);
+  let data;
+  try {
+    const r = await fetch('https://api.cloudflare.com/client/v4/graphql', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${env.CF_API_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: STATS_QUERY, variables: { zone: env.CF_ZONE_ID, from: iso(from), to: iso(to) } }),
+    });
+    data = await r.json();
+  } catch (err) {
+    console.error('stats_failed', err && err.message);
+    return json({ ok: false, error: 'upstream' }, 502);
+  }
+  if (data.errors && data.errors.length) {
+    console.error('stats_failed', JSON.stringify(data.errors));
+    return json({ ok: false, error: 'upstream', detail: data.errors[0].message }, 502);
+  }
+  const groups = data?.data?.viewer?.zones?.[0]?.httpRequests1dGroups || [];
+  const byDate = new Map(groups.map((g) => [g.dimensions.date, g]));
+  const countries = new Map();
+  const series = [];
+  for (let i = 0; i < days; i++) {
+    const date = iso(new Date(from.getTime() + i * 86400000));
+    const g = byDate.get(date);
+    series.push({
+      date,
+      visitors: g?.uniq?.uniques || 0,
+      pageViews: g?.sum?.pageViews || 0,
+      requests: g?.sum?.requests || 0,
+      threats: g?.sum?.threats || 0,
+    });
+    for (const c of g?.sum?.countryMap || []) countries.set(c.clientCountryName, (countries.get(c.clientCountryName) || 0) + c.requests);
+  }
+  const total = (k) => series.reduce((s, d) => s + d[k], 0);
+  return json({
+    ok: true,
+    days,
+    series,
+    totals: { visitors: total('visitors'), pageViews: total('pageViews'), requests: total('requests'), threats: total('threats') },
+    countries: [...countries].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([code, requests]) => ({ code, requests })),
+  });
+}
+
+async function admin(request, env, url) {
+  // Ohne Passwort ist der Admin-Bereich ausgeschaltet
+  if (!env.ADMIN_PASSWORD) return env.ASSETS.fetch(new Request(new URL('/__admin-aus', url), request));
+  if (!(await adminAuthorized(request, env))) {
+    return new Response('Anmeldung erforderlich', {
+      status: 401,
+      headers: { 'WWW-Authenticate': 'Basic realm="LARIMAR Admin", charset="UTF-8"', ...noindex },
+    });
+  }
+  const res = url.pathname === '/admin/api/stats' ? await adminStats(url, env) : await env.ASSETS.fetch(request);
+  const out = new Response(res.body, res);
+  for (const [k, v] of Object.entries(noindex)) out.headers.set(k, v);
+  return out;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) return admin(request, env, url);
     if (url.pathname === '/api/anfrage') {
       if (request.method !== 'POST') return new Response('Method Not Allowed', { status: 405, headers: { Allow: 'POST' } });
       return anfrage(request, env);
