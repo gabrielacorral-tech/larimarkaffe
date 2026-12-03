@@ -1,0 +1,11 @@
+/* Gemeinsame Styles für Impressum und Datenschutz */
+.legal { max-width: 760px; padding-block: calc(var(--nav-h) + 64px) 96px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
+.legal h1 { color: var(--cafe); font-size: clamp(2rem, 8vw, 4.5rem); overflow-wrap: break-word; hyphens: auto; }
+.legal p { overflow-wrap: break-word; }
+.legal h2 { font-size: 1.25rem; margin-bottom: 10px; color: var(--title); }
+.legal h3 { font-size: 1.05rem; margin: 18px 0 6px; color: var(--cafe); }
+.legal section { padding-top: 24px; border-top: 1px solid var(--line); }
+.legal p + p, .legal ul { margin-top: 10px; }
+.legal ul { padding-left: 1.2em; }
+.legal a { color: var(--title); }
+.legal .note { font-size: 0.9rem; color: var(--muted); }

@@ -1,6 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { impressum, kontakt } from '../data/site';
+import '../styles/legal.css';
 ---
 <Base title="Impressum · LARIMAR" description="Impressum von LARIMAR – Spezialitätenkaffee aus Kolumbien, geröstet in Berlin.">
   <article class="legal wrap">
@@ -11,7 +12,7 @@ import { impressum, kontakt } from '../data/site';
     </section>
     <section>
       <h2>Kontakt</h2>
-      <p>E-Mail: <a href={`mailto:${kontakt.email}`}>{kontakt.email}</a><br />Telefon: {kontakt.telefon}</p>
+      <p>E-Mail: <a href={`mailto:${kontakt.email}`}>{kontakt.email}</a><br />Kontaktformular: <a href="/#anfrage">larimarkaffee.com/#anfrage</a></p>
     </section>
     <section>
       <h2>Steuernummer</h2>
@@ -31,15 +32,3 @@ import { impressum, kontakt } from '../data/site';
     </section>
   </article>
 </Base>
-
-<style is:global>
-  .legal { max-width: 760px; padding-block: calc(var(--nav-h) + 64px) 96px; display: grid; gap: 36px; }
-  .legal h1 { color: var(--cafe); }
-  .legal h2 { font-size: 1.25rem; margin-bottom: 10px; color: var(--title); }
-  .legal h3 { font-size: 1.05rem; margin: 18px 0 6px; color: var(--cafe); }
-  .legal section { padding-top: 24px; border-top: 1px solid var(--line); }
-  .legal p + p, .legal ul { margin-top: 10px; }
-  .legal ul { padding-left: 1.2em; }
-  .legal a { color: var(--title); }
-  .legal .note { font-size: 0.9rem; color: var(--muted); }
-</style>
