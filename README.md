@@ -43,15 +43,26 @@ scripts/extract-frames.sh assets-src/clips/larimar-16x9.mp4 larimar-m 8 405 62 "
 
 Karte neu erzeugen: `npm run map`.
 
-## Formular (Cloudflare Pages)
+## Hosting & Formular (Cloudflare Workers)
 
-`functions/api/anfrage.js` verschickt Anfragen über [Resend](https://resend.com). In Cloudflare Pages setzen:
+Die Seite läuft als Cloudflare Worker mit statischen Assets (`wrangler.jsonc`).
+`worker/index.js` liefert `dist/` aus und verschickt Anfragen (`POST /api/anfrage`)
+über den Cloudflare Email Service (Binding `EMAIL`) – kein externer Mail-Anbieter.
 
-- `RESEND_API_KEY` (Secret)
-- `MAIL_TO` – Miguels E-Mail
-- `MAIL_FROM` – verifizierter Absender, z. B. `LARIMAR Website <anfrage@larimarkaffee.com>`
+Einrichtung im Cloudflare-Dashboard:
 
-Build-Befehl `npm run build`, Ausgabeordner `dist`. Spamschutz: Honeypot-Feld.
+1. Workers & Pages → Create → Worker aus Git-Repo importieren.
+   Build-Befehl `npm run build`, Deploy-Befehl `npx wrangler deploy`.
+2. Variablen (Worker → Settings → Variables and secrets):
+   - `MAIL_TO` – Empfänger; muss in Email Routing als *Destination address* verifiziert sein
+   - `MAIL_FROM` – Absender auf der Domain, z. B. `anfrage@larimarkaffee.com`
+   - `MAIL_NAME` – optional, Anzeigename (Standard „LARIMAR Website“)
+3. Custom Domain `larimarkaffee.com` (und `www`) am Worker hinzufügen.
+
+Email Routing muss für `larimarkaffee.com` aktiv sein. Im Free-Plan gehen Mails nur an
+verifizierte Destination addresses. Spamschutz: Honeypot-Feld.
+
+Lokal testen: `npm run build && npx wrangler dev` (Mails werden nur simuliert).
 
 ## Noch offen (vom Kunden)
 

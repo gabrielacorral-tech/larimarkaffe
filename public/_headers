@@ -1,7 +1,9 @@
-# Vorschau auf pages.dev nicht indexieren (für die echte Domain gilt das nicht)
-https://larimar-web.pages.dev/*
+# Vorschau auf workers.dev nicht indexieren (für die echte Domain gilt das nicht)
+https://:sub.workers.dev/*
   X-Robots-Tag: noindex
-https://:hash.larimar-web.pages.dev/*
+https://:name.:sub.workers.dev/*
+  X-Robots-Tag: noindex
+https://:version.:name.:sub.workers.dev/*
   X-Robots-Tag: noindex
 
 /seq/*
