@@ -47,7 +47,7 @@ Karte neu erzeugen: `npm run map`.
 
 Die Seite läuft als Cloudflare Worker mit statischen Assets (`wrangler.jsonc`).
 `worker/index.js` liefert `dist/` aus und verschickt Anfragen (`POST /api/anfrage`)
-über den Cloudflare Email Service (Binding `EMAIL`) – kein externer Mail-Anbieter.
+kostenlos über Cloudflare Email Routing (Binding `EMAIL`, kein Email Sending nötig). Empfänger in `MAIL_TO` müssen unter Email Routing → Destination addresses verifiziert sein.
 
 Einrichtung im Cloudflare-Dashboard:
 

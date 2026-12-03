@@ -1,6 +1,7 @@
 // Cloudflare Worker: liefert die statische Seite (dist/) aus und verarbeitet
 // das Formular unter POST /api/anfrage.
-// Versand über Cloudflare Email Service (Binding "EMAIL", siehe wrangler.jsonc).
+// Versand kostenlos über Cloudflare Email Routing (Binding "EMAIL", siehe wrangler.jsonc):
+// Es kann nur an Adressen gesendet werden, die in Email Routing → Destination addresses verifiziert sind.
 // Benötigte Variablen (Cloudflare → Worker → Settings → Variables and secrets):
 //   MAIL_TO    – Empfänger (Miguels E-Mail; muss in Email Routing als Destination address verifiziert sein)
 //   MAIL_FROM  – Absender auf larimarkaffee.com, z. B. "anfrage@larimarkaffee.com"
@@ -8,6 +9,8 @@
 //   TURNSTILE_SECRET    – Secret des Turnstile-Widgets (Spamschutz)
 //   TURNSTILE_HOSTNAMES – optional, erlaubte Hostnamen, kommagetrennt
 //                         (Standard: larimarkaffee.com,www.larimarkaffee.com)
+
+import { EmailMessage } from 'cloudflare:email';
 
 const clean = (v, max = 2000) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 const esc = (s) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -37,6 +40,43 @@ async function turnstileOk(token, request, env) {
     console.error('turnstile_failed', err && err.message);
     return false;
   }
+}
+
+// Einfache MIME-Nachricht (Text + HTML, UTF-8) für EmailMessage bauen
+const b64 = (str) => {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/.{76}/g, '$&\r\n');
+};
+const encWord = (str) => `=?UTF-8?B?${b64(str).replace(/\r\n/g, '')}?=`;
+const addr = (email) => String(email).replace(/[\r\n<>"]/g, '');
+function mime({ from, fromName, to, replyTo, subject, text, html }) {
+  const boundary = `b_${crypto.randomUUID()}`;
+  const domain = addr(from).split('@')[1] || 'larimarkaffee.com';
+  return [
+    `From: ${encWord(fromName)} <${addr(from)}>`,
+    `To: <${addr(to)}>`,
+    `Reply-To: <${addr(replyTo)}>`,
+    `Subject: ${encWord(subject)}`,
+    `Date: ${new Date().toUTCString()}`,
+    `Message-ID: <${crypto.randomUUID()}@${domain}>`,
+    'MIME-Version: 1.0',
+    `Content-Type: multipart/alternative; boundary="${boundary}"`,
+    '',
+    `--${boundary}`,
+    'Content-Type: text/plain; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    b64(text),
+    `--${boundary}`,
+    'Content-Type: text/html; charset=UTF-8',
+    'Content-Transfer-Encoding: base64',
+    '',
+    b64(html),
+    `--${boundary}--`,
+    '',
+  ].join('\r\n');
 }
 
 async function anfrage(request, env) {
@@ -75,14 +115,14 @@ async function anfrage(request, env) {
     .map(([k, v]) => `<tr><td style="padding:6px 14px 6px 0;color:#666;vertical-align:top">${k}</td><td style="padding:6px 0;white-space:pre-wrap">${esc(v)}</td></tr>`).join('')}</table>`;
 
   try {
-    await env.EMAIL.send({
-      from: { email: env.MAIL_FROM, name: env.MAIL_NAME || 'LARIMAR Website' },
-      to: env.MAIL_TO.split(',').map((s) => s.trim()).filter(Boolean),
-      replyTo: { email: data.email, name: data.name },
-      subject: `Anfrage: ${data.interesse || 'Kontakt'} – ${data.unternehmen}`,
-      text,
-      html,
-    });
+    const recipients = env.MAIL_TO.split(',').map((x) => x.trim()).filter(Boolean);
+    for (const to of recipients) {
+      const raw = mime({
+        from: env.MAIL_FROM, fromName: env.MAIL_NAME || 'LARIMAR Website', to,
+        replyTo: data.email, subject: `Anfrage: ${data.interesse || 'Kontakt'} – ${data.unternehmen}`, text, html,
+      });
+      await env.EMAIL.send(new EmailMessage(env.MAIL_FROM, to, raw));
+    }
   } catch (err) {
     console.error('send_failed', err && err.message);
     return json({ ok: false, error: 'send_failed' }, 502);
