@@ -151,7 +151,7 @@ const vorteile = [
     tsLoading = true;
     const cb = '__larimarTurnstile';
     (window as unknown as Record<string, () => void>)[cb] = () => {
-      tsId = ts()!.render(tsBox, { sitekey: tsBox.dataset.sitekey, action: 'anfrage', language: 'de', theme: 'light', size: 'flexible' });
+      tsId = ts()!.render(tsBox, { sitekey: tsBox.dataset.sitekey, action: 'anfrage', language: 'de', theme: 'light', size: 'flexible', appearance: 'interaction-only' });
     };
     const s = document.createElement('script');
     s.src = `https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=${cb}`;
@@ -232,8 +232,14 @@ const vorteile = [
     submitLabel.textContent = busy ? 'Wird gesendet …' : 'Anfrage senden';
   };
 
-  const showStatus = (tpl: string) => {
+  const showStatus = (tpl: string, code?: string) => {
     status.innerHTML = form.querySelector(tpl)!.innerHTML;
+    if (code) {
+      const c = document.createElement('small');
+      c.className = 'code';
+      c.textContent = ` (Fehlercode: ${code})`;
+      status.append(c);
+    }
     status.hidden = false;
   };
 
@@ -261,7 +267,11 @@ const vorteile = [
       const t = setTimeout(() => ctrl.abort(), 15000);
       const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' }, signal: ctrl.signal });
       clearTimeout(t);
-      if (!res.ok) throw new Error(String(res.status));
+      if (!res.ok) {
+        let code = String(res.status);
+        try { const j = await res.json(); if (j && j.error) code = `${j.error} ${res.status}`; } catch {}
+        throw new Error(code);
+      }
       form.reset();
       submitted = false;
       fields.forEach((el) => setError(el, ''));
@@ -270,8 +280,8 @@ const vorteile = [
       success.hidden = false;
       success.focus({ preventScroll: true });
       success.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    } catch {
-      showStatus('[data-msg-err]');
+    } catch (err) {
+      showStatus('[data-msg-err]', err instanceof Error && err.name !== 'AbortError' ? err.message : 'timeout');
     } finally {
       resetTurnstile(); // Token ist nur einmal gültig
       setBusy(false);
@@ -328,7 +338,8 @@ const vorteile = [
   .consent { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
   input[type=checkbox] { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--karare-mid); flex: none; }
   .consent { font-size: 0.95rem; line-height: 1.5; }
-  .turnstile { min-height: 65px; }
+  .turnstile:empty { display: none; }
+  .status :global(.code) { display: block; margin-top: 6px; font-size: 0.8rem; color: var(--muted); }
   .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
   .submit { display: flex; align-items: center; justify-content: center; gap: 20px; flex-wrap: wrap; padding-top: 8px; }
   .hint { font-size: 0.85rem; color: var(--muted); }
