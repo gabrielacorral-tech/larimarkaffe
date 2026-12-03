@@ -67,12 +67,20 @@ function hero() {
     });
   });
 
-  // Mobil: kurz, nicht angeheftet – nur die Tüte dreht sich beim Vorbeiscrollen
+  // Mobil: Bühne klebt, die Tüte dreht sich mit dem Scrollen (ohne Kaffee-Strahl), Texte wechseln
   mm.add(MOBILE, () => {
     const start = () => orbit?.load();
     if (document.readyState === 'complete') start(); else addEventListener('load', start, { once: true });
+    const m1 = s.querySelector('.m1'), m2 = s.querySelector('.m2'), m3 = s.querySelector('.m3');
+    gsap.set([m2, m3], { autoAlpha: 0, y: 20 });
+    const tl = gsap.timeline({ defaults: { ease: 'none' } })
+      .to(m1, { autoAlpha: 0, y: -20, duration: 0.5 }, 2.6)
+      .to(m2, { autoAlpha: 1, y: 0, duration: 0.5 }, 3.1)
+      .to(m2, { autoAlpha: 0, y: -20, duration: 0.5 }, 5.6)
+      .to(m3, { autoAlpha: 1, y: 0, duration: 0.5 }, 6.1)
+      .to({}, { duration: 1.5 }, 8.5);
     ScrollTrigger.create({
-      trigger: s.querySelector('.media'), start: 'top 70%', end: 'bottom top', scrub: true,
+      trigger: s, start: 'top top', end: 'bottom bottom', scrub: true, animation: tl,
       onUpdate: (st) => orbit?.setProgress(st.progress),
     });
   });
@@ -152,11 +160,13 @@ function reveals() {
   });
   const write = document.querySelector('[data-write]');
   if (write) {
-    gsap.to(write, {
-      clipPath: 'inset(-10% -8% -20% -8%)', duration: 2.2, ease: 'power2.inOut',
+    // Wort für Wort, schnell – wie geschrieben
+    gsap.to(write.querySelectorAll('.w'), {
+      opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.45, ease: 'power2.out', stagger: 0.22,
       scrollTrigger: { trigger: write, start: 'top 85%' },
     });
   }
+
 }
 
 export function initMotion() {

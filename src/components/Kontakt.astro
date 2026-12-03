@@ -30,7 +30,7 @@ const tel = kontakt.telefon.replace(/[^\d+]/g, '');
     </div>
   </div>
   <div class="closing wrap">
-    <p class="cafecito serif" data-write>„Un cafecito, bitte.“</p>
+    <p class="cafecito serif" data-write aria-label="„Un cafecito, bitte.“"><span class="w" aria-hidden="true">„Un</span> <span class="w" aria-hidden="true">cafecito,</span> <span class="w" aria-hidden="true">bitte.“</span></p>
     <p class="tag">LARIMAR · Lebensfreude, die man schmeckt.</p>
   </div>
 </section>
@@ -63,7 +63,8 @@ const tel = kontakt.telefon.replace(/[^\d+]/g, '');
 
   .closing { text-align: center; margin-top: clamp(80px, 14vh, 160px); display: grid; gap: 14px; justify-items: center; }
   .cafecito { font-size: clamp(3rem, 9vw, 7.5rem); line-height: 1; color: var(--karare-dark); }
-  :global(html.motion) .cafecito { clip-path: inset(-10% 108% -20% -8%); }
+  .cafecito .w { display: inline-block; }
+  :global(html.motion) .cafecito .w { opacity: 0; transform: translateY(0.25em); filter: blur(6px); }
   .tag { font: 600 0.8rem var(--f-sans); letter-spacing: 0.2em; text-transform: uppercase; color: var(--title); }
 
   @media (max-width: 860px) { .cafecito { font-size: clamp(2.4rem, 11vw, 3.4rem); } .grid { grid-template-columns: 1fr; } .portrait-wrap { max-width: 340px; } .portrait { max-width: 300px; } }

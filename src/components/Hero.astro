@@ -115,5 +115,14 @@ import avatar from '../assets/img/miguel-avatar.webp';
     .m2 { padding-top: 32px; border-top: 1px solid var(--line); }
     .m3 { justify-items: center; text-align: center; }
     .signature { font-size: clamp(2.2rem, 10vw, 3rem); }
+    /* Mit Bewegung: Bühne klebt, die Tüte dreht sich beim Scrollen, Texte wechseln */
+    :global(html.motion) .hero { height: 300vh; }
+    :global(html.motion) .hero .stage { position: sticky; top: 0; height: 100svh; padding-bottom: 16px; }
+    :global(html.motion) .hero .media { height: min(46svh, 120vw); }
+    :global(html.motion) .hero .text { gap: 0; padding-top: 28px; }
+    :global(html.motion) .hero .moment { grid-area: 1 / 1; }
+    :global(html.motion) .hero .m2 { padding-top: 0; border-top: 0; }
+    :global(html.motion) .hero .m3 { align-content: start; padding-top: 3svh; }
+    :global(html.motion) .hero .m2, :global(html.motion) .hero .m3 { opacity: 0; visibility: hidden; }
   }
 </style>
