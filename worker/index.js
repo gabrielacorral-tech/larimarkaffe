@@ -7,6 +7,7 @@
 //   MAIL_FROM  – Absender auf larimarkaffee.com, z. B. "anfrage@larimarkaffee.com"
 //   MAIL_NAME  – optional, Anzeigename des Absenders (Standard: "LARIMAR Website")
 //   TURNSTILE_SECRET    – Secret des Turnstile-Widgets (Spamschutz)
+// Datenbank: D1-Binding "DB" (wird beim ersten Deploy automatisch angelegt), Tabelle entsteht von selbst.
 //   TURNSTILE_HOSTNAMES – optional, erlaubte Hostnamen, kommagetrennt
 //                         (Standard: larimarkaffee.com,www.larimarkaffee.com)
 
@@ -79,6 +80,33 @@ function mime({ from, fromName, to, replyTo, subject, text, html }) {
   ].join('\r\n');
 }
 
+// ---------- Datenbank (Cloudflare D1, Binding "DB"): jede Anfrage wird zusätzlich gespeichert ----------
+const KEEP_DAYS = 365; // Anfragen werden nach 12 Monaten automatisch gelöscht
+let dbReady = false;
+async function ensureDb(env) {
+  if (!env.DB) return false;
+  if (!dbReady) {
+    await env.DB.exec(
+      'CREATE TABLE IF NOT EXISTS anfragen (id INTEGER PRIMARY KEY AUTOINCREMENT, created_at TEXT NOT NULL, name TEXT, unternehmen TEXT, branche TEXT, email TEXT, telefon TEXT, interesse TEXT, nachricht TEXT, mail_ok INTEGER DEFAULT 0)',
+    );
+    dbReady = true;
+  }
+  return true;
+}
+async function saveAnfrage(env, data) {
+  try {
+    if (!(await ensureDb(env))) return null;
+    await env.DB.prepare(`DELETE FROM anfragen WHERE created_at < datetime('now', '-${KEEP_DAYS} days')`).run();
+    const r = await env.DB.prepare(
+      'INSERT INTO anfragen (created_at, name, unternehmen, branche, email, telefon, interesse, nachricht) VALUES (datetime(\'now\'), ?, ?, ?, ?, ?, ?, ?)',
+    ).bind(data.name, data.unternehmen, data.branche, data.email, data.telefon, data.interesse, data.nachricht).run();
+    return r.meta.last_row_id;
+  } catch (err) {
+    console.error('db_failed', err && err.message);
+    return null;
+  }
+}
+
 async function anfrage(request, env) {
   let form;
   try { form = await request.formData(); } catch { return json({ ok: false, error: 'bad_request' }, 400); }
@@ -103,7 +131,10 @@ async function anfrage(request, env) {
   if (!data.name || !data.unternehmen || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email) || data.datenschutz !== 'ja') {
     return json({ ok: false, error: 'invalid' }, 422);
   }
-  if (!env.EMAIL || !env.MAIL_TO || !env.MAIL_FROM) return json({ ok: false, error: 'not_configured' }, 500);
+  const savedId = await saveAnfrage(env, data);
+  if (!env.EMAIL || !env.MAIL_TO || !env.MAIL_FROM) {
+    return savedId ? json({ ok: true }) : json({ ok: false, error: 'not_configured' }, 500);
+  }
 
   const rows = [
     ['Name', data.name], ['Unternehmen', data.unternehmen], ['Branche', data.branche || '–'],
@@ -125,7 +156,11 @@ async function anfrage(request, env) {
     }
   } catch (err) {
     console.error('send_failed', err && err.message);
-    return json({ ok: false, error: 'send_failed' }, 502);
+    // Gespeichert ist gespeichert: Miguel sieht die Anfrage dann im Admin-Bereich
+    return savedId ? json({ ok: true }) : json({ ok: false, error: 'send_failed' }, 502);
+  }
+  if (savedId) {
+    try { await env.DB.prepare('UPDATE anfragen SET mail_ok = 1 WHERE id = ?').bind(savedId).run(); } catch {}
   }
   return json({ ok: true });
 }
@@ -207,6 +242,24 @@ async function adminStats(url, env) {
   });
 }
 
+async function adminAnfragen(request, env, url) {
+  if (!(await ensureDb(env).catch(() => false))) return json({ ok: false, error: 'not_configured' }, 500);
+  if (request.method === 'DELETE') {
+    // Nur von der eigenen Admin-Seite aus erlauben
+    const origin = request.headers.get('Origin');
+    if (origin && origin !== url.origin) return json({ ok: false, error: 'forbidden' }, 403);
+    const id = parseInt(url.searchParams.get('id') || '', 10);
+    if (!id) return json({ ok: false, error: 'invalid' }, 422);
+    await env.DB.prepare('DELETE FROM anfragen WHERE id = ?').bind(id).run();
+    return json({ ok: true });
+  }
+  if (request.method !== 'GET') return json({ ok: false, error: 'method' }, 405);
+  const { results } = await env.DB.prepare(
+    'SELECT id, created_at, name, unternehmen, branche, email, telefon, interesse, nachricht, mail_ok FROM anfragen ORDER BY id DESC LIMIT 200',
+  ).all();
+  return json({ ok: true, anfragen: results });
+}
+
 async function admin(request, env, url) {
   // Ohne Passwort ist der Admin-Bereich ausgeschaltet
   if (!env.ADMIN_PASSWORD) return env.ASSETS.fetch(new Request(new URL('/__admin-aus', url), request));
@@ -216,7 +269,9 @@ async function admin(request, env, url) {
       headers: { 'WWW-Authenticate': 'Basic realm="LARIMAR Admin", charset="UTF-8"', ...noindex },
     });
   }
-  const res = url.pathname === '/admin/api/stats' ? await adminStats(url, env) : await env.ASSETS.fetch(request);
+  const res = url.pathname === '/admin/api/stats' ? await adminStats(url, env)
+    : url.pathname === '/admin/api/anfragen' ? await adminAnfragen(request, env, url)
+    : await env.ASSETS.fetch(request);
   const out = new Response(res.body, res);
   for (const [k, v] of Object.entries(noindex)) out.headers.set(k, v);
   return out;

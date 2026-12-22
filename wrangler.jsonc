@@ -10,6 +10,8 @@
     "run_worker_first": ["/api/*", "/admin", "/admin/*"]
   },
   "send_email": [{ "name": "EMAIL" }],
+  // Datenbank für die Anfragen. Ohne database_id legt Cloudflare sie beim Deploy automatisch an.
+  "d1_databases": [{ "binding": "DB", "database_name": "larimarkaffe-anfragen" }],
   "keep_vars": true,
   "observability": { "enabled": true }
 }

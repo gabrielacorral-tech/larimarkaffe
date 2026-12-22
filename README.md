@@ -76,3 +76,10 @@ Im Worker unter **Settings → Variables and secrets** anlegen:
 - `ADMIN_PASSWORD` (Secret) – Passwort für den Login (Benutzername beliebig). Ohne diese Variable ist `/admin` ausgeschaltet (404).
 - `CF_API_TOKEN` (Secret) – API-Token mit dem Recht **Zone → Analytics → Read** für larimarkaffee.com.
 - `CF_ZONE_ID` (Text) – Zone-ID von larimarkaffee.com (Übersichtsseite der Domain, rechte Spalte).
+
+## Anfragen-Datenbank (D1)
+
+Jede Formular-Anfrage wird zusätzlich in der D1-Datenbank `larimarkaffe-anfragen` (Binding `DB`) gespeichert
+und im Admin-Bereich unter **Anfragen** angezeigt (inkl. Löschen). Die Datenbank wird beim ersten Deploy
+automatisch angelegt, die Tabelle beim ersten Zugriff. Einträge älter als 12 Monate werden automatisch gelöscht.
+Falls die E-Mail nicht zugestellt werden kann, ist die Anfrage trotzdem gespeichert (Hinweis „E-Mail nicht zugestellt“).
